@@ -4,11 +4,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/homeFragment"
-        android:icon="@drawable/ic_home_land" />
+        android:icon="@drawable/ic_home_land"
+        android:title="@string/menu_home_label" />
     <item
-        android:id="@+id/libraryFragment"
-        android:icon="@drawable/ic_graphic_eq_land" />
+        android:id="@+id/playlistCatalogueFragment"
+        android:icon="@drawable/ic_playlist_land"
+        android:title="@string/finsuma_nav_playlists" />
     <item
-        android:id="@+id/downloadFragment"
-        android:icon="@drawable/ic_play_for_work_land" />
+        android:id="@+id/tracksFragment"
+        android:icon="@drawable/ic_finsuma_tracks_land"
+        android:title="@string/finsuma_nav_tracks" />
+    <item
+        android:id="@+id/finsuma_library"
+        android:icon="@drawable/ic_albums_land"
+        android:title="@string/finsuma_nav_library" />
 </menu>

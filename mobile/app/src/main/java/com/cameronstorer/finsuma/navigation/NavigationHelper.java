@@ -75,6 +75,14 @@ public class NavigationHelper {
         NavigationUI.setupWithNavController(bottomNavigationView, navController);
         NavigationUI.setupWithNavController(navigationView, navController);
 
+        // Finsuma: Library has one tab ID for two destinations, including after rotation.
+        navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            int id = destination.getId();
+            if (id == R.id.albumCatalogueFragment || id == R.id.genreCatalogueFragment) {
+                bottomNavigationView.getMenu().findItem(R.id.finsuma_library).setChecked(true);
+            }
+        });
+
         // Finsuma: "Library" opens albums or genres (whichever was used last) as a tab.
         bottomNavigationView.setOnItemSelectedListener(item -> {
             // Tapping the tab you are already on does nothing (no reload, no reset).
