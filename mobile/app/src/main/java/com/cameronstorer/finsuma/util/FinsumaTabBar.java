@@ -89,7 +89,8 @@ public final class FinsumaTabBar {
         for (int i = 0; i < menu.size(); i++) {
             MenuItem item = menu.getItem(i);
             item.setCheckable(true);
-            item.setChecked(currentItemId != null && item.getItemId() == currentItemId);
+            // Exclusive radio groups select an item even when setChecked(false) is called.
+            if (currentItemId != null && item.getItemId() == currentItemId) item.setChecked(true);
         }
     }
 }

@@ -52,7 +52,8 @@ public class App extends Application {
         String themePref = sharedPreferences.getString(Preferences.THEME, ThemeHelper.DEFAULT_MODE);
         ThemeHelper.applyTheme(themePref);
 
-        instance = new App();
+        // Finsuma: use the Android-created application, which has an attached Context.
+        instance = this;
         context = getApplicationContext();
         preferences = PreferenceManager.getDefaultSharedPreferences(context);
 
