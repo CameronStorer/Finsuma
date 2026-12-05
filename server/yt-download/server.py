@@ -9,6 +9,7 @@ Endpoints (all JSON, CORS open; the token is the guard):
   POST /download         (X-Token)      {"url", "mode": "single"|"playlist", "artist"?, "title"?, "album"?}
   POST /metadata/fill    (X-Token)      start filling missing artists / cover art (iTunes search)
   GET  /metadata/status  (X-Token)      -> {"running", "total", "scanned", "fixed", "finished"?}
+  Hub (devices, shared settings, play history, home rows, monthly recap): see hub.py.
 
 Each song gets a cleaned-up artist/title/album tag and square cover art.
 Singles land in <root>/<artist>/<title>.mp3, playlists in <root>/<playlist>/NN <title>.mp3.
@@ -28,6 +29,8 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 from urllib.request import Request, urlopen
+
+from hub import Hub
 
 MUSIC_ROOT = os.environ.get("YT_MUSIC_ROOT", "/mnt/data/nextcloud_files/cam/files/Music/YouTube")
 YT_DLP = os.environ.get("YT_DLP", os.path.expanduser("~/.local/bin/yt-dlp"))
@@ -72,6 +75,8 @@ MAX_JOBS_KEPT = 50
 # Finsuma playlist ratings and pins (Navidrome can't store or return these for playlists).
 PREFS_FILE = os.environ.get("YT_PREFS_FILE", os.path.join(MUSIC_ROOT, ".finsuma-prefs.json"))
 prefs_lock = threading.Lock()
+HUB_DB = os.environ.get("FINSUMA_HUB_DB", os.path.join(os.path.dirname(PREFS_FILE), ".finsuma-hub.sqlite"))
+hub = None  # opened in main
 INCOMING = os.path.join(MUSIC_ROOT, ".incoming")
 
 ALLOWED_HOSTS = {
@@ -467,16 +472,61 @@ class Handler(BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
         self.wfile.write(body)
+        return True
 
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Token, X-Subsonic-Auth")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Token, X-Subsonic-Auth, X-Finsuma-User")
 
     def _authed(self):
         if TOKEN and self.headers.get("X-Token") == TOKEN:
             return True
         return subsonic_auth_ok(self.headers.get("X-Subsonic-Auth", ""))
+
+    def _user(self):
+        """Whose hub data this is: the Navidrome login, else X-Finsuma-User (token sign-in)."""
+        user = (parse_qs(self.headers.get("X-Subsonic-Auth", "")).get("u") or [""])[0]
+        return (user or self.headers.get("X-Finsuma-User") or "owner")[:100]
+
+    def _body(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length > 2_000_000:
+            raise ValueError("request too large")
+        data = json.loads(self.rfile.read(length) or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("expected an object")
+        return data
+
+    def _hub(self, method, path, query):
+        """Hub routes; returns None when the path is not one of them."""
+        user = self._user()
+        params = parse_qs(query)
+        try:
+            if method == "GET" and path == "/devices":
+                return self._reply(200, {"devices": hub.devices(user)})
+            if method == "GET" and path == "/resume":
+                device = (params.get("device") or [""])[0]
+                return self._reply(200, {"resume": hub.resume(user, device)})
+            if path == "/settings" and method == "GET":
+                return self._reply(200, hub.settings(user))
+            if path == "/settings" and method == "PUT":
+                return self._reply(200, hub.put_settings(user, self._body()))
+            if method == "POST" and path == "/plays":
+                data = self._body()
+                plays = data.get("plays") if isinstance(data.get("plays"), list) else [data]
+                return self._reply(200, {"added": hub.add_plays(user, plays)})
+            if method == "GET" and path == "/home":
+                return self._reply(200, hub.home(user))
+            if method == "GET" and path == "/recap":
+                month = (params.get("month") or [time.strftime("%Y-%m", time.gmtime())])[0]
+                return self._reply(200, hub.recap(user, month))
+            match = re.fullmatch(r"/devices/([A-Za-z0-9_.-]{1,64})", path)
+            if match and method == "PUT":
+                return self._reply(200, hub.put_device(user, match.group(1), self._body()))
+        except (ValueError, json.JSONDecodeError) as exc:
+            return self._reply(400, {"error": str(exc)})
+        return None
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -489,6 +539,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(200, {"ok": True, "ffmpeg": bool(shutil.which("ffmpeg"))})
         if not self._authed():
             return self._reply(401, {"error": "bad token"})
+        if self._hub("GET", route_path, query) is not None:
+            return
         if route_path == "/prefs":
             with prefs_lock:
                 prefs = load_prefs()
@@ -511,11 +563,14 @@ class Handler(BaseHTTPRequestHandler):
         return self._reply(404, {"error": "not found"})
 
     def do_PUT(self):
-        match = re.fullmatch(r"/prefs/playlists/([A-Za-z0-9_-]{1,64})", route(self.path)[0])
-        if not match:
-            return self._reply(404, {"error": "not found"})
+        path, query = route(self.path)
         if not self._authed():
             return self._reply(401, {"error": "bad token"})
+        if self._hub("PUT", path, query) is not None:
+            return
+        match = re.fullmatch(r"/prefs/playlists/([A-Za-z0-9_-]{1,64})", path)
+        if not match:
+            return self._reply(404, {"error": "not found"})
         length = int(self.headers.get("Content-Length", "0"))
         try:
             changes = json.loads(self.rfile.read(length) or b"{}")
@@ -526,7 +581,12 @@ class Handler(BaseHTTPRequestHandler):
         return self._reply(200, update_playlist_pref(match.group(1), changes))
 
     def do_POST(self):
-        path = route(self.path)[0]
+        path, query = route(self.path)
+        if path == "/plays":
+            if not self._authed():
+                return self._reply(401, {"error": "bad token"})
+            self._hub("POST", path, query)
+            return
         if path == "/metadata/fill":
             if not self._authed():
                 return self._reply(401, {"error": "bad token"})
@@ -575,13 +635,15 @@ class Handler(BaseHTTPRequestHandler):
         return self._reply(202, job)
 
     def log_message(self, fmt, *args):
-        if "/jobs" not in (args[0] if args else ""):
+        line = args[0] if args else ""
+        if not isinstance(line, str) or not any(p in line for p in ("/jobs", "/devices/")):
             print(fmt % args, flush=True)
 
 
 if __name__ == "__main__":
     os.umask(0o002)  # keep files group-readable for Navidrome (www-data)
     os.makedirs(INCOMING, exist_ok=True)
+    hub = Hub(HUB_DB)
     threading.Thread(target=worker, daemon=True).start()
     print(f"yt-download listening on :{PORT}, writing to {MUSIC_ROOT}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
