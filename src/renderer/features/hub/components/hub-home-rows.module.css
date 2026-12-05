@@ -14,3 +14,44 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.mix {
+    display: flex;
+    flex-direction: column;
+    gap: var(--theme-spacing-xs);
+    width: 100%;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.mix:disabled {
+    cursor: progress;
+}
+
+.mix:focus-visible {
+    outline: 2px solid var(--theme-colors-primary);
+    outline-offset: 2px;
+}
+
+.mix-cover {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--theme-radius-md);
+}
+
+.mix-label {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: var(--theme-spacing-sm);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / 75%));
+}

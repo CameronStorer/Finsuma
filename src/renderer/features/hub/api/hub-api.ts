@@ -34,6 +34,14 @@ export type HubHome = {
     topArtists: { name: string; plays: number }[];
 };
 
+export type HubMix = {
+    coverArt?: null | string;
+    description: string;
+    id: string;
+    songs: HubSong[];
+    title: string;
+};
+
 export type HubRecap = {
     artists: number;
     minutes: number;
@@ -102,6 +110,9 @@ export const hubApi = {
             method: 'POST',
         }),
     home: () => request<HubHome>('/home'),
+    // Today's mixes; the server rebuilds them daily, so nothing piles up.
+    mixes: () =>
+        request<{ date: string; mixes: HubMix[] }>(`/mixes?tz=${-new Date().getTimezoneOffset()}`),
     putDevice: (state: {
         index: number;
         playing: boolean;

@@ -218,6 +218,16 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         bind.homePlayRandomButton.setOnClickListener(v ->
                 com.cameronstorer.finsuma.ui.dialog.PlayRandomDialog.show(requireActivity(), mediaBrowserListenableFuture));
 
+        // Finsuma: today's mixes (Daily Mix 1-3, Fresh finds, time of day). The server makes
+        // new ones each day and keeps none, so the button only appears when it has some.
+        com.cameronstorer.finsuma.util.FinsumaHub.fetchMixes(requireContext(), mixes -> {
+            if (bind == null || !isAdded()) return;
+            bind.homeDailyMixesButton.setVisibility(View.VISIBLE);
+            bind.homeDailyMixesButton.setOnClickListener(v ->
+                    com.cameronstorer.finsuma.util.FinsumaHub.showMixes(requireActivity(), mediaBrowserListenableFuture, mixes));
+            reorder();
+        });
+
         bind.discoveryTextViewRefreshable.setOnLongClickListener(v -> {
             homeViewModel.refreshDiscoverySongSample(getViewLifecycleOwner());
             return true;
@@ -1367,6 +1377,10 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
 
     private ArrayList<View> buildDesiredOrder() {
         ArrayList<View> desired = new ArrayList<>();
+
+        if (bind.homeDailyMixesButton.getVisibility() == View.VISIBLE) {
+            desired.add(bind.homeDailyMixesButton);
+        }
 
         if (bind.homeSyncStarredCard.getVisibility() == View.VISIBLE) {
             desired.add(bind.homeSyncStarredCard);

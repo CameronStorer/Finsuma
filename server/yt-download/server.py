@@ -70,6 +70,29 @@ def subsonic_auth_ok(auth):
         with _subsonic_lock:
             _subsonic_ok[auth] = now
     return ok
+
+
+def navidrome_similar(auth, song_id, count):
+    """Similar songs from Navidrome, asked with the app's own sign-in. [] without one."""
+    params = parse_qs(auth or "")
+    if not params.get("u"):
+        return []
+    from urllib.parse import urlencode
+    query = {"id": song_id, "count": count, "v": "1.16.1", "c": "finsuma-server", "f": "json"}
+    for key in ("u", "t", "s", "p"):
+        if params.get(key):
+            query[key] = params[key][0]
+    with urlopen(NAVIDROME_URL + "/rest/getSimilarSongs?" + urlencode(query), timeout=5) as res:
+        data = json.load(res).get("subsonic-response", {})
+    out = []
+    for song in (data.get("similarSongs") or {}).get("song") or []:
+        out.append({"id": song.get("id"), "title": song.get("title"), "artist": song.get("artist"),
+                    "artistId": song.get("artistId"), "album": song.get("album"),
+                    "albumId": song.get("albumId"), "coverArt": song.get("coverArt"),
+                    "duration": song.get("duration")})
+    return out
+
+
 PORT = int(os.environ.get("YT_PORT", "3200"))
 MAX_JOBS_KEPT = 50
 # Finsuma playlist ratings and pins (Navidrome can't store or return these for playlists).
@@ -518,6 +541,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, {"added": hub.add_plays(user, plays)})
             if method == "GET" and path == "/home":
                 return self._reply(200, hub.home(user))
+            if method == "GET" and path == "/mixes":
+                tz = int((params.get("tz") or ["0"])[0])
+                auth = self.headers.get("X-Subsonic-Auth", "")
+                similar = lambda song_id, count: navidrome_similar(auth, song_id, count)  # noqa: E731
+                return self._reply(200, hub.mixes(user, similar, max(-900, min(900, tz))))
             if method == "GET" and path == "/recap":
                 month = (params.get("month") or [time.strftime("%Y-%m", time.gmtime())])[0]
                 return self._reply(200, hub.recap(user, month))

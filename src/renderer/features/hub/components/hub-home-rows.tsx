@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import styles from './hub-home-rows.module.css';
 
@@ -8,10 +8,17 @@ import {
     useGridCarouselContainerQuery,
 } from '/@/renderer/components/grid-carousel/grid-carousel-v2';
 import { MemoizedItemCard } from '/@/renderer/components/item-card/item-card';
+import { ItemImage } from '/@/renderer/components/item-image/item-image';
 import { useDefaultItemListControls } from '/@/renderer/components/item-list/helpers/item-list-controls';
 import { useGridRows } from '/@/renderer/components/item-list/helpers/use-grid-rows';
 import { DefaultItemControlProps } from '/@/renderer/components/item-list/types';
-import { fetchSongs, hubApi, hubAvailable, HubRecap } from '/@/renderer/features/hub/api/hub-api';
+import {
+    fetchSongs,
+    hubApi,
+    hubAvailable,
+    HubMix,
+    HubRecap,
+} from '/@/renderer/features/hub/api/hub-api';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
 import { useCurrentServerId } from '/@/renderer/store';
 import { Group } from '/@/shared/components/group/group';
@@ -20,7 +27,8 @@ import { LibraryItem, Song } from '/@/shared/types/domain-types';
 import { ItemListKey, Play } from '/@/shared/types/types';
 
 // Finsuma: personal home rows from the play history the Finsuma server keeps
-// (On repeat, Rediscover; Navidrome's own "Recently played" row already covers albums) and a "your month so far" recap.
+// (Made for you, On repeat, Rediscover; Navidrome's own "Recently played" row already covers
+// albums) and a "your month so far" recap.
 
 type ContainerQuery = ReturnType<typeof useGridCarouselContainerQuery>;
 
@@ -101,6 +109,69 @@ const SongRow = ({
     );
 };
 
+const MixTile = ({ mix }: { mix: HubMix }) => {
+    const serverId = useCurrentServerId();
+    const player = usePlayer();
+    const [loading, setLoading] = useState(false);
+
+    const play = async () => {
+        setLoading(true);
+        try {
+            const songs = await fetchSongs(
+                serverId,
+                mix.songs.map((s) => s.id),
+            );
+            if (songs.length) player.setQueue(songs, 0);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <button
+            aria-label={`Play ${mix.title}`}
+            className={styles.mix}
+            disabled={loading}
+            onClick={play}
+            type="button"
+        >
+            <div className={styles.mixCover}>
+                <ItemImage id={mix.coverArt} itemType={LibraryItem.SONG} serverId={serverId} />
+                <span className={styles.mixLabel}>{mix.title}</span>
+            </div>
+            <Text isMuted overflow="hidden" size="xs">
+                {loading ? 'Starting...' : mix.description}
+            </Text>
+        </button>
+    );
+};
+
+// Today's mixes. The server rebuilds them each day and keeps nothing, so they never pile up.
+const MixesRow = ({ containerQuery }: { containerQuery: ContainerQuery }) => {
+    const { data } = useQuery({
+        enabled: hubAvailable(),
+        queryFn: () => hubApi.mixes(),
+        queryKey: ['hub', 'mixes', new Date().toDateString()],
+        retry: false,
+        staleTime: 30 * 60_000,
+    });
+    const cards = useMemo(
+        () => (data?.mixes ?? []).map((mix) => ({ content: <MixTile mix={mix} />, id: mix.id })),
+        [data],
+    );
+    if (!cards.length) return null;
+    return (
+        <GridCarousel
+            cards={cards}
+            containerQuery={containerQuery}
+            onNextPage={noop}
+            onPrevPage={noop}
+            rowCount={1}
+            title="Made for you"
+        />
+    );
+};
+
 const monthName = (month: string) =>
     new Date(`${month}-15T00:00:00Z`).toLocaleString(undefined, { month: 'long' });
 
@@ -148,6 +219,7 @@ export const HubHomeRows = ({ containerQuery }: { containerQuery: ContainerQuery
     if (!data) return null;
     return (
         <>
+            <MixesRow containerQuery={containerQuery} />
             <RecapCard />
             {data.onRepeat.length > 0 && (
                 <SongRow

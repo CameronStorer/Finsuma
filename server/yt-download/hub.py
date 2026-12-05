@@ -14,6 +14,9 @@ Endpoints (wired up in server.py, all need the usual sign-in):
   POST /plays                   {"deviceId", "song", "playedAt"?} or {"plays": [...]}
   GET  /home                    -> {"onRepeat", "jumpBackIn", "rediscover", "topArtists"}
   GET  /recap?month=YYYY-MM     -> monthly totals and top songs, artists and albums
+  GET  /mixes?tz=<minutes>      -> today's mixes: Daily Mix 1-3, Fresh finds, a time-of-day mix.
+                                   Built on the fly and kept in memory for the day only, so they
+                                   never pile up: tomorrow brings new ones.
 
 A "song" is what the apps already have on hand: {"id", "title", "artist", "artistId", "album",
 "albumId", "coverArt", "duration"} (duration in seconds). The hub stores it as given, so it can
@@ -22,6 +25,7 @@ answer without asking Navidrome.
 
 import json
 import os
+import random
 import sqlite3
 import threading
 import time
@@ -33,6 +37,15 @@ RESUME_MAX_AGE = 12 * 3600
 MAX_QUEUE = 1000
 MAX_SETTINGS_BYTES = 64 * 1024
 SONG_FIELDS = ("id", "title", "artist", "artistId", "album", "albumId", "coverArt", "duration")
+MIX_SIZE = 30
+TIME_OF_DAY = ((5, 12, "morning"), (12, 17, "afternoon"), (17, 22, "evening"), (22, 29, "late night"))
+
+
+def time_of_day(hour):
+    for start, end, name in TIME_OF_DAY:
+        if start <= hour < end or start <= hour + 24 < end:
+            return name
+    return "late night"
 
 
 def clean_song(song):
@@ -61,6 +74,7 @@ class Hub:
         parent = os.path.dirname(path)
         if parent:
             os.makedirs(parent, exist_ok=True)
+        self.mix_cache = {}  # (user, day, tz) -> mixes; only today's are kept
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(
@@ -274,3 +288,85 @@ class Hub:
             "topAlbums": [albums[a] | {"plays": n} for a, n in album_counts.most_common(5)],
             "topDay": (day_counts.most_common(1) or [[None, 0]])[0][0],
         }
+
+    # ------------------------------------------------------------ daily mixes
+
+    def mixes(self, user, similar, tz_minutes=0, now=None):
+        """Today's mixes. similar(song_id, count) -> [song] asks the library for similar songs.
+
+        Nothing is stored: the mixes are rebuilt each day (seeded by the date, so they stay
+        the same all day) and yesterday's are dropped from memory.
+        """
+        now = now or time.time()
+        local = datetime.fromtimestamp(now + tz_minutes * 60, timezone.utc)
+        day = local.strftime("%Y-%m-%d")
+        key = (user, day, tz_minutes)
+        with self.lock:
+            if key in self.mix_cache:
+                return self.mix_cache[key]
+        result = {"date": day, "mixes": self._build_mixes(user, similar, tz_minutes, now, local, day)}
+        with self.lock:
+            self.mix_cache = {k: v for k, v in self.mix_cache.items() if k[1] == day}
+            self.mix_cache[key] = result
+        return result
+
+    def _build_mixes(self, user, similar, tz_minutes, now, local, day):
+        rows = self._plays(user, now - 90 * 86400, now + 1)
+        if not rows:
+            return []
+        songs = {}
+        for r in rows:
+            songs.setdefault(r["song_id"], json.loads(r["song"]))
+        counts = Counter(r["song_id"] for r in rows)
+        played = set(counts)
+
+        def finish(mix_id, title, description, picked):
+            unique = list({s["id"]: s for s in picked if s and s.get("id")}.values())
+            random.Random(f"{user}|{day}|{mix_id}").shuffle(unique)
+            unique = unique[:MIX_SIZE]
+            if len(unique) < 8:
+                return None
+            return {"id": f"{mix_id}-{day}", "title": title, "description": description,
+                    "coverArt": unique[0].get("coverArt"), "songs": unique}
+
+        def similar_to(song_ids, count, exclude=()):
+            found = []
+            for song_id in song_ids:
+                try:
+                    found += [s for s in (similar(song_id, count) or []) if s.get("id") not in exclude]
+                except Exception:
+                    pass
+            return [clean_song(s) for s in found]
+
+        mixes = []
+        # Daily Mix 1-3: one per artist you play most, your favourites plus similar songs.
+        artist_counts = Counter(r["artist"] for r in rows if r["artist"])
+        top_artists = [a for a, n in artist_counts.most_common(3) if n >= 5]
+        for n, artist in enumerate(top_artists, 1):
+            favourites = [songs[s] for s, _ in counts.most_common() if songs[s].get("artist") == artist][:10]
+            extra = similar_to([s["id"] for s in favourites[:3]], 15)
+            others = sorted({s.get("artist") for s in extra if s and s.get("artist") != artist} - {None})
+            description = ", ".join([artist] + others[:2]) + (" and more" if len(others) > 2 else "")
+            mix = finish(f"daily-{n}", f"Daily Mix {n}", description, favourites + extra)
+            if mix:
+                mixes.append(mix)
+
+        # Fresh finds: songs like your favourites that you have never played.
+        top_songs = [s for s, _ in counts.most_common(10)]
+        mix = finish("fresh", "Fresh finds", "New to you, like what you play most",
+                     similar_to(top_songs, 10, exclude=played))
+        if mix:
+            mixes.append(mix)
+
+        # Your <time of day> mix: what you usually play around this hour.
+        def bucket(ts):
+            return time_of_day(datetime.fromtimestamp(ts + tz_minutes * 60, timezone.utc).hour)
+        name = time_of_day(local.hour)
+        at_this_time = Counter(r["song_id"] for r in rows if bucket(r["played_at"]) == name)
+        mix = finish("time", f"Your {name} mix", f"What you usually play in the {name}"
+                     if name != "late night" else "What you usually play late at night",
+                     [songs[s] for s, _ in at_this_time.most_common(MIX_SIZE)])
+        if mix:
+            mixes.append(mix)
+        return mixes
+

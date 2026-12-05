@@ -85,6 +85,33 @@ class HubTest(unittest.TestCase):
         self.assertEqual(recap["topArtists"][0], {"name": "Artist", "plays": 3})
         self.assertEqual(self.hub.recap("cam", "2026-12")["plays"], 0)
 
+    def test_daily_mixes_refresh_each_day(self):
+        now = time.mktime((2026, 12, 5, 9, 0, 0, 0, 0, -1))
+        plays = []
+        for i in range(12):  # 12 songs by Artist, each played 3 times in the morning
+            for d in range(3):
+                plays.append({"song": song(i), "playedAt": now - d * 86400 - i * 60})
+        self.hub.add_plays("cam", plays)
+
+        def similar(song_id, count):
+            return [{"id": f"x{song_id}{j}", "title": "T", "artist": "Other"} for j in range(count)]
+
+        today = self.hub.mixes("cam", similar, now=now)
+        titles = [m["title"] for m in today["mixes"]]
+        self.assertEqual(titles, ["Daily Mix 1", "Fresh finds", "Your morning mix"])
+        daily = today["mixes"][0]
+        self.assertEqual(daily["description"], "Artist, Other")
+        self.assertLessEqual(len(daily["songs"]), 30)
+        fresh_ids = {s["id"] for s in today["mixes"][1]["songs"]}
+        self.assertFalse(fresh_ids & {f"s{i}" for i in range(12)})  # never played before
+        # Same mixes all day (cached), new ones tomorrow, and yesterday's are dropped.
+        self.assertIs(self.hub.mixes("cam", similar, now=now + 3600), today)
+        tomorrow = self.hub.mixes("cam", similar, now=now + 86400)
+        self.assertEqual(tomorrow["date"], "2026-12-06")
+        self.assertEqual(len(self.hub.mix_cache), 1)
+        # Without similar songs (no Navidrome sign-in) the history-only mixes still work.
+        self.assertIn("Daily Mix 1", [m["title"] for m in self.hub.mixes("cam", lambda *_: [], now=now + 2 * 86400)["mixes"]])
+
     def test_bad_input_is_ignored(self):
         self.assertEqual(self.hub.add_plays("cam", [{"song": {}}, "junk", {"song": song(1)}]), 1)
         device = self.hub.put_device("cam", "x", {"position": "nope", "song": None})

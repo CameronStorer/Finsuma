@@ -54,6 +54,10 @@ or `FINSUMA_HUB_DB`) so the desktop and Android apps can share what Navidrome ca
   (`GET`/`PUT /settings`).
 - **Play history:** every counted play (`POST /plays`), which feeds the "On repeat" and
   "Rediscover" home rows (`GET /home`) and the monthly recap (`GET /recap?month=YYYY-MM`).
+- **Daily mixes:** `GET /mixes?tz=<minutes>` builds Daily Mix 1-3 (your top artists plus
+  similar songs from Navidrome), Fresh finds (similar songs you have never played) and a
+  time-of-day mix. They are made on the fly and kept in memory for that day only, so they never
+  pile up.
 
 Data is kept per Navidrome user. Tests: `python3 -m unittest server/yt-download/test_hub.py`.
 

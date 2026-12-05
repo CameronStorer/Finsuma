@@ -263,7 +263,8 @@ public final class FinsumaHub {
                 .put("itemCount", Preferences.getAutoDjItemCount())
                 .put("timing", Preferences.getAutoDjTiming())
                 .put("onlySimilar", Preferences.isAutoDjOnlySimilar())
-                .put("allowDuplicates", Preferences.isAutoDjAllowDuplicates());
+                .put("allowDuplicates", Preferences.isAutoDjAllowDuplicates())
+                .put("smoothTransitions", Preferences.isAutoDjSmoothTransitions());
     }
 
     private static void applyAutoDj(JSONObject remote) {
@@ -275,6 +276,7 @@ public final class FinsumaHub {
         if (remote.has("timing")) edit.putInt("auto_dj_timing", remote.optInt("timing"));
         if (remote.has("onlySimilar")) edit.putBoolean("auto_dj_only_similar", remote.optBoolean("onlySimilar"));
         if (remote.has("allowDuplicates")) edit.putBoolean("auto_dj_allow_duplicates", remote.optBoolean("allowDuplicates"));
+        if (remote.has("smoothTransitions")) edit.putBoolean("auto_dj_smooth_transitions", remote.optBoolean("smoothTransitions"));
         edit.apply();
     }
 
@@ -338,5 +340,40 @@ public final class FinsumaHub {
             List<Child> songs = fetchSongs(ids);
             if (!songs.isEmpty()) MAIN.post(() -> done.accept(songs));
         });
+    }
+
+    // ------------------------------------------------------------------ daily mixes
+
+    /** Today's mixes (rebuilt by the server each day, never stored). Delivered on the main thread. */
+    public static void fetchMixes(Context context, Consumer<JSONArray> done) {
+        Context app = context.getApplicationContext();
+        int tz = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000;
+        IO.execute(() -> {
+            JSONObject reply = call(app, "GET", "/mixes?tz=" + tz, null);
+            JSONArray mixes = reply != null ? reply.optJSONArray("mixes") : null;
+            if (mixes != null && mixes.length() > 0) MAIN.post(() -> done.accept(mixes));
+        });
+    }
+
+    /** Lets you pick one of today's mixes, then plays it. */
+    public static void showMixes(Activity activity, ListenableFuture<MediaBrowser> browser, JSONArray mixes) {
+        String[] labels = new String[mixes.length()];
+        for (int i = 0; i < mixes.length(); i++) {
+            JSONObject mix = mixes.optJSONObject(i);
+            labels[i] = mix.optString("title") + "\n" + mix.optString("description");
+        }
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle("Today's mixes")
+                .setItems(labels, (d, which) -> {
+                    JSONArray songs = mixes.optJSONObject(which).optJSONArray("songs");
+                    if (songs == null) return;
+                    List<String> ids = new ArrayList<>();
+                    for (int i = 0; i < songs.length(); i++) ids.add(songs.optJSONObject(i).optString("id"));
+                    IO.execute(() -> {
+                        List<Child> found = fetchSongs(ids);
+                        if (!found.isEmpty()) MAIN.post(() -> MediaManager.startQueue(browser, found, 0));
+                    });
+                })
+                .show();
     }
 }

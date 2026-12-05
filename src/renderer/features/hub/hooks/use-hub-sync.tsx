@@ -9,6 +9,7 @@ import {
     toHubSong,
 } from '/@/renderer/features/hub/api/hub-api';
 import { ContinueSessionCard } from '/@/renderer/features/hub/components/continue-session-card';
+import { useSmoothAutoDJ } from '/@/renderer/features/hub/hooks/use-smooth-auto-dj';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
 import {
     useCurrentServerId,
@@ -184,6 +185,7 @@ export const useContinueSession = () => {
 export const HubSyncHook = () => {
     useDeviceHeartbeat();
     useSharedSettings();
+    useSmoothAutoDJ();
     const { accept, candidate, dismiss, loading } = useContinueSession();
 
     if (!candidate || candidate.id === getDeviceId()) return null;

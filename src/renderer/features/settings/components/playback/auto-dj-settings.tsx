@@ -180,6 +180,25 @@ export const AutoDJSettings = memo(() => {
             description: t('setting.autoDJ_onlySimilar_description'),
             title: t('setting.autoDJ_onlySimilar'),
         },
+        // Finsuma: smooth transitions (shared with Android through the Finsuma server)
+        {
+            control: (
+                <Switch
+                    aria-label="Smooth transitions"
+                    checked={settings.smoothTransitions !== false}
+                    onChange={(e) => {
+                        setSettings({
+                            autoDJ: {
+                                smoothTransitions: e.currentTarget.checked,
+                            },
+                        });
+                    }}
+                />
+            ),
+            description:
+                'Blend each song into the next while Auto DJ is on, like a DJ. Uses the crossfade of the web player; your own transition setting comes back when Auto DJ is off.',
+            title: 'Smooth transitions',
+        },
     ];
 
     return <SettingsSection options={autoDJOptions} title={t('setting.autoDJ')} />;
