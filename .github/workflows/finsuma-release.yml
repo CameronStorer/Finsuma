@@ -69,12 +69,14 @@ jobs:
 
   desktop:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
             args: --win nsis zip --x64
           - os: ubuntu-latest
-            args: --linux --x64
+            # .deb needs a maintainer address; package.json has none.
+            args: --linux --x64 -c.linux.maintainer="CameronStorer <CameronStorer@users.noreply.github.com>"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
