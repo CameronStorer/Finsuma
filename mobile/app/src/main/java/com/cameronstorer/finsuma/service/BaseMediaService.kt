@@ -105,6 +105,9 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
                 MediaManager.setResumePoint(player.currentMediaItem, player.currentPosition)
             }
             updateWidget(player)
+            // Finsuma: keep the hub's device entry fresh (throttled to every 15 s inside).
+            FinsumaHub.reportDevice(this@BaseMediaService, player, false)
+            SmoothTransitions.tick(player) // Finsuma: Auto DJ fade out near the end of a song
             widgetUpdateHandler.postDelayed(this, WIDGET_UPDATE_INTERVAL_MS)
         }
     }
@@ -316,6 +319,8 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 Log.d(TAG, "onMediaItemTransition" + player.currentMediaItemIndex)
+                FinsumaHub.reportDevice(this@BaseMediaService, player, true) // Finsuma
+                SmoothTransitions.onTransition(player, reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
                 if (mediaItem == null) return
                 ReplayGainUtil.applyGain(player, mediaItem)
 
@@ -515,6 +520,9 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 Log.d(TAG, "onIsPlayingChanged " + player.currentMediaItemIndex)
+                // Finsuma: tell the hub right away, so other devices can offer to continue.
+                FinsumaHub.reportDevice(this@BaseMediaService, player, true)
+                if (!isPlaying) SmoothTransitions.restore(player)
                 if (!isPlaying) {
                     MediaManager.setResumePoint(
                         player.currentMediaItem,
@@ -560,6 +568,7 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
             ) {
                 Log.d(TAG, "onPositionDiscontinuity reason=$reason old=${oldPosition.mediaItemIndex} new=${newPosition.mediaItemIndex}")
                 super.onPositionDiscontinuity(oldPosition, newPosition, reason)
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) SmoothTransitions.restore(player) // Finsuma
 
                 // Save the resume point of the track we're leaving whenever we move to a
                 // different track, so coming back to it later resumes where it was. (Pause

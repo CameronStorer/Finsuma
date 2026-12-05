@@ -29,6 +29,8 @@ public final class HomeSectorDefaults {
         sectors.add(new HomeSector(Constants.HOME_SECTOR_NEW_RELEASES, context.getString(R.string.home_title_new_releases), true, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_LAST_PLAYED, context.getString(R.string.home_title_last_played), true, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_MOST_PLAYED, context.getString(R.string.home_title_most_played), true, ++order));
+        // Finsuma: "On repeat", from the Finsuma server's play history across devices.
+        sectors.add(new HomeSector(Constants.HOME_SECTOR_TOP_SONGS, context.getString(R.string.home_title_top_songs), true, ++order));
 
         // Hidden by default
         sectors.add(new HomeSector(Constants.HOME_SECTOR_PLAY_RANDOM, context.getString(R.string.play_random), false, ++order));
@@ -37,7 +39,6 @@ public final class HomeSectorDefaults {
         sectors.add(new HomeSector(Constants.HOME_SECTOR_PINNED_PLAYLISTS, context.getString(R.string.home_title_pinned_playlists), false, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_BEST_OF, context.getString(R.string.home_title_best_of), false, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_RADIO_STATION, context.getString(R.string.home_title_radio_station), false, ++order));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_TOP_SONGS, context.getString(R.string.home_title_top_songs), false, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_STARRED_TRACKS, context.getString(R.string.home_title_starred_tracks), false, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_STARRED_ALBUMS, context.getString(R.string.home_title_starred_albums), false, ++order));
         sectors.add(new HomeSector(Constants.HOME_SECTOR_STARRED_ARTISTS, context.getString(R.string.home_title_starred_artists), false, ++order));

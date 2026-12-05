@@ -191,6 +191,8 @@ public class MainActivity extends BaseActivity {
         super.onResume();
         pingServer();
         com.cameronstorer.finsuma.util.FinsumaService.startMetadataFill(this, false);
+        // Finsuma: shared settings, and "Continue from Desktop?" when another device played last.
+        com.cameronstorer.finsuma.util.FinsumaHub.onAppResume(this, getMediaBrowserListenableFuture());
         toggleNavigationDrawerLockOnOrientationChange();
     }
 

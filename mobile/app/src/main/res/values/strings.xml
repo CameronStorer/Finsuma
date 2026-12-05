@@ -252,7 +252,8 @@
     <string name="home_title_starred_artists_see_all_button">See all</string>
     <string name="home_title_starred_tracks">★ Starred tracks</string>
     <string name="home_title_starred_tracks_see_all_button">See all</string>
-    <string name="home_title_top_songs">Your top songs</string>
+    <string name="home_title_top_songs">On repeat</string>
+    <string name="finsuma_daily_mixes">Today\'s mixes</string>
     <string name="home_option_reorganize">Reorganize</string>
     <string name="label_dot_separator" translatable="false">•</string>
     <string name="label_placeholder" translatable="false">--</string>

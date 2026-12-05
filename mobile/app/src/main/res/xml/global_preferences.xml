@@ -283,6 +283,12 @@
             android:defaultValue="false"
             android:summary="@string/settings_auto_dj_allow_duplicates_summary"
             android:key="auto_dj_allow_duplicates" />
+
+        <SwitchPreference
+            android:title="@string/settings_auto_dj_smooth_transitions"
+            android:defaultValue="true"
+            android:summary="@string/settings_auto_dj_smooth_transitions_summary"
+            android:key="auto_dj_smooth_transitions" />
     </com.cameronstorer.finsuma.util.ClickablePreferenceCategory>
 
     <com.cameronstorer.finsuma.util.ClickablePreferenceCategory app:title="@string/settings_title_battery">

@@ -218,6 +218,16 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         bind.homePlayRandomButton.setOnClickListener(v ->
                 com.cameronstorer.finsuma.ui.dialog.PlayRandomDialog.show(requireActivity(), mediaBrowserListenableFuture));
 
+        // Finsuma: today's mixes (Daily Mix 1-3, Fresh finds, time of day). The server makes
+        // new ones each day and keeps none, so the button only appears when it has some.
+        com.cameronstorer.finsuma.util.FinsumaHub.fetchMixes(requireContext(), mixes -> {
+            if (bind == null || !isAdded()) return;
+            bind.homeDailyMixesButton.setVisibility(View.VISIBLE);
+            bind.homeDailyMixesButton.setOnClickListener(v ->
+                    com.cameronstorer.finsuma.util.FinsumaHub.showMixes(requireActivity(), mediaBrowserListenableFuture, mixes));
+            reorder();
+        });
+
         bind.discoveryTextViewRefreshable.setOnLongClickListener(v -> {
             homeViewModel.refreshDiscoverySongSample(getViewLifecycleOwner());
             return true;
@@ -857,7 +867,20 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         bind.topSongsRecyclerView.setAdapter(topSongAdapter);
         setTopSongsMediaBrowserListenableFuture();
         reapplyTopSongsPlayback();
+        // Finsuma: "On repeat" from the Finsuma server's play history (every device) when it has
+        // one; this phone's own history below is the fallback.
+        final boolean[] fromHub = {false};
+        com.cameronstorer.finsuma.util.FinsumaHub.fetchOnRepeat(requireContext(), songs -> {
+            if (bind == null || topSongAdapter == null || !isAdded()) return;
+            fromHub[0] = true;
+            bind.homeGridTracksSector.setVisibility(View.VISIBLE);
+            bind.afterGridDivider.setVisibility(View.VISIBLE);
+            bind.topSongsRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), UIUtil.getSpanCount(songs.size(), 5), GridLayoutManager.HORIZONTAL, false));
+            topSongAdapter.setItems(songs);
+            reapplyTopSongsPlayback();
+        });
         homeViewModel.getChronologySample(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), chronologies -> {
+            if (fromHub[0]) return;
             if (chronologies == null || chronologies.isEmpty()) {
                 if (bind != null) bind.homeGridTracksSector.setVisibility(View.GONE);
                 if (bind != null) bind.afterGridDivider.setVisibility(View.GONE);
@@ -1354,6 +1377,10 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
 
     private ArrayList<View> buildDesiredOrder() {
         ArrayList<View> desired = new ArrayList<>();
+
+        if (bind.homeDailyMixesButton.getVisibility() == View.VISIBLE) {
+            desired.add(bind.homeDailyMixesButton);
+        }
 
         if (bind.homeSyncStarredCard.getVisibility() == View.VISIBLE) {
             desired.add(bind.homeSyncStarredCard);

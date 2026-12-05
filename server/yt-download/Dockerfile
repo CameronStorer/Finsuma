@@ -14,7 +14,7 @@ RUN mkdir -p /opt/yt-dlp \
     && chmod -R a+rwx /opt/yt-dlp
 
 WORKDIR /app
-COPY server.py entrypoint.sh ./
+COPY server.py hub.py entrypoint.sh ./
 
 ENV YT_DLP=/opt/yt-dlp/yt-dlp \
     YT_MUSIC_ROOT=/music/YouTube \

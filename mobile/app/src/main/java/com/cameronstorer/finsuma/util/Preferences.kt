@@ -1063,6 +1063,10 @@ object Preferences {
         App.getInstance().preferences.getBoolean("auto_dj_only_similar", false)
 
     @JvmStatic
+    fun isAutoDjSmoothTransitions(): Boolean =
+        App.getInstance().preferences.getBoolean("auto_dj_smooth_transitions", true)
+
+    @JvmStatic
     fun isAutoDjAllowDuplicates(): Boolean =
         App.getInstance().preferences.getBoolean("auto_dj_allow_duplicates", false)
 

@@ -788,6 +788,8 @@ const AutoDJSettingsSchema = z.object({
     itemCount: z.number(),
     mode: z.enum(['songs', 'albums']),
     onlySimilar: z.boolean(),
+    // Finsuma: crossfade between songs while Auto DJ is on (shared with Android).
+    smoothTransitions: z.boolean().optional(),
     songStrategy: autoDjStrategyEnum,
     timing: z.number(),
 });
@@ -1322,6 +1324,7 @@ const initialState: SettingsState = {
         itemCount: 5,
         mode: 'songs',
         onlySimilar: false,
+        smoothTransitions: true,
         songStrategy: AUTO_DJ_STRATEGY.SIMILAR,
         timing: 1,
     },

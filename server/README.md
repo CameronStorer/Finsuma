@@ -42,6 +42,25 @@ internet, the Navidrome login (or the token) is what protects it; keep the token
 - Singles go to `YouTube/<artist>/<title>.mp3`, playlists to `YouTube/<playlist>/NN <title>.mp3`
 - yt-dlp updates itself when the container starts (set `YT_AUTO_UPDATE=0` to turn that off)
 
+## The hub: shared between your devices
+
+The service also keeps a small SQLite file (`.finsuma-hub.sqlite` next to the playlist prefs,
+or `FINSUMA_HUB_DB`) so the desktop and Android apps can share what Navidrome cannot:
+
+- **Devices:** each app reports what it is playing, its queue and position. When you open the
+  other app it offers "Continue from Desktop at 2:31?" (`PUT /devices/<id>`, `GET /devices`,
+  `GET /resume?device=<id>`).
+- **Settings:** a JSON object both apps read and write; today the Auto DJ settings
+  (`GET`/`PUT /settings`).
+- **Play history:** every counted play (`POST /plays`), which feeds the "On repeat" and
+  "Rediscover" home rows (`GET /home`) and the monthly recap (`GET /recap?month=YYYY-MM`).
+- **Daily mixes:** `GET /mixes?tz=<minutes>` builds Daily Mix 1-3 (your top artists plus
+  similar songs from Navidrome), Fresh finds (similar songs you have never played) and a
+  time-of-day mix. They are made on the fly and kept in memory for that day only, so they never
+  pile up.
+
+Data is kept per Navidrome user. Tests: `python3 -m unittest server/yt-download/test_hub.py`.
+
 It only accepts YouTube and SoundCloud links, and every request except `/health` needs a
 Navidrome login or the token.
 Without the URL setup above, keep port 3200 on your home network.
