@@ -32,7 +32,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 /**
- * Finsuma: talks to the Finsuma server (server/yt-download) that saves YouTube/SoundCloud audio
+ * Finsuma: talks to the Satsuma server (server/yt-download) that saves YouTube/SoundCloud audio
  * as MP3s into the music library. Same API as the desktop app.
  */
 public final class FinsumaService {
@@ -139,7 +139,7 @@ public final class FinsumaService {
         return prefs(context).getString(KEY_TOKEN, "");
     }
 
-    /** The app's Navidrome sign-in; the Finsuma server checks it with Navidrome (no token needed). */
+    /** The app's Navidrome sign-in; the Satsuma server checks it with Navidrome (no token needed). */
     public static String subsonicAuth() {
         try {
             java.util.Map<String, String> params = com.cameronstorer.finsuma.App.getSubsonicClientInstance(false).getParams();
@@ -195,8 +195,8 @@ public final class FinsumaService {
         box.addView(url);
         box.addView(token);
         new MaterialAlertDialogBuilder(context)
-                .setTitle("Finsuma server")
-                .setMessage("Downloads are saved by the Finsuma server next to your music server.")
+                .setTitle("Satsuma server")
+                .setMessage("Downloads are saved by the Satsuma server next to your music server.")
                 .setView(box)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -273,7 +273,7 @@ public final class FinsumaService {
                         if (code == 202) {
                             Toast.makeText(context, "Downloading to your music server", Toast.LENGTH_SHORT).show();
                         } else if (code == 401) {
-                            Toast.makeText(context, "The Finsuma server didn't accept your sign-in", Toast.LENGTH_LONG).show();
+                            Toast.makeText(context, "The Satsuma server didn't accept your sign-in", Toast.LENGTH_LONG).show();
                             showSettings(context, null);
                         } else {
                             Toast.makeText(context, "Download failed (" + code + ")", Toast.LENGTH_LONG).show();
@@ -285,7 +285,7 @@ public final class FinsumaService {
                 return;
             }
             main.post(() -> Toast.makeText(context,
-                    "Can't reach the Finsuma server (tried " + candidates.size() + " addresses).",
+                    "Can't reach the Satsuma server (tried " + candidates.size() + " addresses).",
                     Toast.LENGTH_LONG).show());
         }).start();
     }
@@ -312,7 +312,7 @@ public final class FinsumaService {
             String base = reachableBase(app);
             String message = null;
             if (base == null) {
-                if (manual) message = "Can't reach the Finsuma server.";
+                if (manual) message = "Can't reach the Satsuma server.";
             } else {
                 Request request = authed(app, base + "/metadata/fill")
                         .post(RequestBody.create("{}", MediaType.get("application/json"))).build();
@@ -322,7 +322,7 @@ public final class FinsumaService {
                         message = app.getString(started ? R.string.metadata_fill_started : R.string.metadata_fill_running);
                     } else if (manual) {
                         message = response.code() == 401
-                                ? "The Finsuma server didn't accept your sign-in"
+                                ? "The Satsuma server didn't accept your sign-in"
                                 : "Couldn't start (" + response.code() + ")";
                     }
                 } catch (Exception e) {
@@ -344,9 +344,9 @@ public final class FinsumaService {
     /** The server's recent jobs, newest first. Throws with a readable message. Call off the main thread. */
     public static org.json.JSONArray fetchJobs(Context context) throws Exception {
         String base = reachableBase(context);
-        if (base == null) throw new IOException("Can't reach the Finsuma server.");
+        if (base == null) throw new IOException("Can't reach the Satsuma server.");
         try (Response response = HTTP.newCall(authed(context, base + "/jobs").build()).execute()) {
-            if (response.code() == 401) throw new IOException("The Finsuma server didn't accept your sign-in.");
+            if (response.code() == 401) throw new IOException("The Satsuma server didn't accept your sign-in.");
             if (!response.isSuccessful() || response.body() == null) {
                 throw new IOException("Couldn't load downloads (" + response.code() + ").");
             }

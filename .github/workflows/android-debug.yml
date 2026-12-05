@@ -1,4 +1,4 @@
-# Finsuma: builds a debug APK of the Android app (mobile/) for testing and keeps it as a
+# Satsuma Player: builds a debug APK of the Android app (mobile/) for testing and keeps it as a
 # workflow artifact. Debug builds install next to the release app (".debug" app ID).
 name: Android debug APK
 
@@ -32,6 +32,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: finsuma-debug-apk
+          name: satsuma-player-debug-apk
           path: mobile/app/build/outputs/apk/**/*.apk
           retention-days: 14

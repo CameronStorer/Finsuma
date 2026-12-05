@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Finsuma: Home, Playlists, Tracks, Library (albums or genres). Download is on the Playlists and Tracks top bars. -->
+<!-- Satsuma Player: Home, Playlists, Tracks, Library (albums or genres). Download is on the Playlists and Tracks top bars. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/homeFragment"

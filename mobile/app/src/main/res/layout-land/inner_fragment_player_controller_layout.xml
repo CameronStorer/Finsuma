@@ -452,7 +452,7 @@
 
 
         <!-- Queue: last element of the horizontal spread chain -->
-        <!-- Finsuma Auto DJ toggle -->
+        <!-- Satsuma Player Auto DJ toggle -->
         <ImageButton
             android:id="@+id/player_auto_dj_button"
             android:layout_width="wrap_content"

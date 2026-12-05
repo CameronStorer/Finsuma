@@ -88,7 +88,7 @@ object DownloadProgressDialog {
                 val avg = phone.map { it.percentDownloaded.coerceAtLeast(0f) }.average().toInt()
                 list.addView(row("${phone.size} song${if (phone.size == 1) "" else "s"} downloading", "$avg%", avg, true))
             }
-            list.addView(heading("Finsuma server (YouTube, SoundCloud)"))
+            list.addView(heading("Satsuma server (YouTube, SoundCloud)"))
             when {
                 problem != null -> list.addView(row(problem, "", null, false))
                 jobs.isNullOrEmpty() -> list.addView(row("No recent downloads", "Use YouTube or SoundCloud to add music.", null, false))

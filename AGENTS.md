@@ -45,11 +45,15 @@ Conventional Commits + allowed scopes: read `docs/agents/commits.md` when writin
 
 Ponytail (lazy senior / YAGNI ladder) on coding tasks. See the `ponytail` skill.
 
-## Finsuma
+## Satsuma Player
 
-This repo is Finsuma, a fork of Feishin. Upstream guidance above still applies to the desktop app.
+This repo is Satsuma Player (called Finsuma up to 1.2), built on Feishin. Upstream guidance above still
+applies to the desktop app. User-facing text says "Satsuma Player" (the server is "Satsuma server");
+"Finsuma" stays as the internal code name (packages, storage keys, `/finsuma` server path, `Finsuma:`
+marker comments). Don't rename those: installed apps and servers depend on them.
+Releases are tagged `satsuma-vX.Y.Z` (`.github/workflows/release.yml`).
 
-- `server/`: Finsuma server (Python, `server/yt-download/server.py`). YouTube/SoundCloud downloads
+- `server/`: Satsuma server (Python, `server/yt-download/server.py`). YouTube/SoundCloud downloads
   via yt-dlp, plus playlist ratings/pins (`/prefs`) because Navidrome cannot store them.
   The hub (`server/yt-download/hub.py`) keeps devices, shared settings and play history per user. The
   renderer talks to it through `src/renderer/features/youtube/api/youtube-api.ts`.

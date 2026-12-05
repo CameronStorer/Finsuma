@@ -72,7 +72,7 @@ const YoutubeDownloadPopup = ({ url }: { url: string }) => {
         return (
             <Stack gap="md">
                 <Text isMuted size="sm">
-                    One-time setup: connect Finsuma to the download service on your server.
+                    One-time setup: connect Satsuma Player to the download service on your server.
                 </Text>
                 <YoutubeServiceSettings onSaved={() => setHasToken(true)} />
             </Stack>

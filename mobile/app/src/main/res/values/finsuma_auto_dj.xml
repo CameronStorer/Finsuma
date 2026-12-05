@@ -65,10 +65,10 @@
     <string name="settings_skip_on_battery_saver">Pause extras in Battery Saver</string>
     <string name="settings_skip_on_battery_saver_summary">Online lyrics and lookups are skipped while Android Battery Saver is on</string>
     <string name="settings_metadata_auto_fill">Fill missing artists and covers</string>
-    <string name="settings_metadata_auto_fill_summary">About once a day the Finsuma server looks up songs with no artist or picture. The server does the work, not your phone.</string>
+    <string name="settings_metadata_auto_fill_summary">About once a day the Satsuma server looks up songs with no artist or picture. The server does the work, not your phone.</string>
     <string name="settings_metadata_fill_now">Fill missing artists and covers now</string>
-    <string name="settings_metadata_fill_now_summary">Ask the Finsuma server to scan its downloaded songs</string>
-    <string name="metadata_fill_started">The Finsuma server is filling in missing artists and covers</string>
+    <string name="settings_metadata_fill_now_summary">Ask the Satsuma server to scan its downloaded songs</string>
+    <string name="metadata_fill_started">The Satsuma server is filling in missing artists and covers</string>
     <string name="metadata_fill_running">The server is already working on it</string>
     <string name="finsuma_sort_duration">Length</string>
     <string name="finsuma_sort_genre">Genre</string>

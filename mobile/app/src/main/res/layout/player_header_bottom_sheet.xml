@@ -103,7 +103,7 @@
         app:layout_constraintEnd_toStartOf="@+id/player_header_remote_button"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Finsuma: Auto DJ, previous, play/pause, next, evenly spaced -->
+    <!-- Satsuma Player: Auto DJ, previous, play/pause, next, evenly spaced -->
     <LinearLayout
         android:id="@+id/player_header_controls"
         android:layout_width="wrap_content"

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Finsuma: blurred album art behind the player (set in PlayerControllerFragment) -->
+    <!-- Satsuma Player: blurred album art behind the player (set in PlayerControllerFragment) -->
     <ImageView
         android:id="@+id/player_background_art"
         android:layout_width="0dp"
@@ -473,7 +473,7 @@
             app:tint="?attr/colorPrimary" />
 
 
-        <!-- Finsuma Auto DJ toggle -->
+        <!-- Satsuma Player Auto DJ toggle -->
         <ImageButton
             android:id="@+id/player_auto_dj_button"
             android:layout_width="wrap_content"

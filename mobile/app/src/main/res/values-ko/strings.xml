@@ -27,7 +27,7 @@
     <string name="album_page_release_dates_label">%1$s에 발매, %2$s에 최초 발매됨</string>
     <string name="album_page_shuffle_button">셔플</string>
     <string name="album_page_tracks_count_and_duration">%1$d 곡  •  %2$d 분</string>
-    <string name="app_name">Finsuma</string>
+    <string name="app_name">Satsuma Player</string>
     <string name="artist_adapter_radio_station_starting">탐색 중…</string>
     <string name="artist_bottom_sheet_instant_mix">인스턴트 믹스</string>
     <string name="artist_bottom_sheet_shuffle">셔플</string>
@@ -251,7 +251,7 @@
     <string name="settings_download_storage_title">스토리지 다운로드</string>
     <string name="settings_system_equalizer_summary">오디오 설정 적용</string>
     <string name="settings_system_equalizer_title">시스템 이퀄라이저</string>
-    <string name="settings_github_link">https://github.com/cameronstorer/finsuma</string>
+    <string name="settings_github_link">https://github.com/CameronStorer/satsuma-player</string>
     <string name="settings_github_summary">Follow the development</string>
     <string name="settings_github_title">Github</string>
     <string name="settings_image_size">이미지 해상도 설정</string>

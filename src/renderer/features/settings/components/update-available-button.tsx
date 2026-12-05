@@ -15,7 +15,7 @@ export const UpdateAvailableButton = () => {
     return (
         <Button
             component="a"
-            href={`https://github.com/CameronStorer/finsuma/releases/tag/${toTag(latestVersion || currentVersion)}`}
+            href={`https://github.com/CameronStorer/satsuma-player/releases/tag/${toTag(latestVersion || currentVersion)}`}
             size="compact-sm"
             target="_blank"
             variant="filled"

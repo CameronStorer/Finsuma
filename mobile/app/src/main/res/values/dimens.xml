@@ -1,7 +1,7 @@
 <resources>
     <dimen name="appbar_header_height">296dp</dimen>
     <dimen name="activity_margin_content">24dp</dimen>
-    <!-- Finsuma: compact 56dp bottom bar (Material default is 80dp); peek = 56dp player + bar -->
+    <!-- Satsuma Player: compact 56dp bottom bar (Material default is 80dp); peek = 56dp player + bar -->
     <dimen name="finsuma_bottom_nav_height">56dp</dimen>
     <dimen name="bottom_sheet_behavior_peek_height">112dp</dimen>
     <dimen name="bottom_sheet_peek_height">56dp</dimen>

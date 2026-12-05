@@ -304,7 +304,7 @@ MISSING_ARTISTS = {"", "unknown", "unknown artist", "<unknown>", "various artist
 
 
 def _http_get(url, timeout=10):
-    request = Request(url, headers={"User-Agent": "Finsuma/1.0"})
+    request = Request(url, headers={"User-Agent": "SatsumaServer/1.0"})
     with urlopen(request, timeout=timeout) as response:
         return response.read()
 

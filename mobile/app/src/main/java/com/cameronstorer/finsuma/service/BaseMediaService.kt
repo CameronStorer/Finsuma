@@ -1029,7 +1029,7 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
             // Only try HEAD request (lightweight) - skip GET fallback as it's unreliable
             connection.requestMethod = "HEAD"
             connection.setRequestProperty("Icy-MetaData", "1")
-            connection.setRequestProperty("User-Agent", "Finsuma/1.0")
+            connection.setRequestProperty("User-Agent", "SatsumaPlayer/1.0")
             connection.connectTimeout = 3000 // Reduced timeout
             connection.readTimeout = 3000
             

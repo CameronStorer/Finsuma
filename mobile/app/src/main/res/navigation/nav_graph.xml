@@ -224,7 +224,7 @@
             android:name="playlist_all"
             app:argType="string"
             android:defaultValue="ALL" />
-        <!-- Finsuma: opened from the bottom bar (true) or from a "See all" link (false) -->
+        <!-- Satsuma Player: opened from the bottom bar (true) or from a "See all" link (false) -->
         <argument
             android:name="finsuma_tab"
             app:argType="boolean"
@@ -257,7 +257,7 @@
         android:name="com.cameronstorer.finsuma.ui.fragment.SongListPageFragment"
         android:label="SongListPageFragment"
         tools:layout="@layout/fragment_song_list_page" />
-    <!-- Finsuma: all tracks (bottom bar), same screen as other song lists -->
+    <!-- Satsuma Player: all tracks (bottom bar), same screen as other song lists -->
     <fragment
         android:id="@+id/tracksFragment"
         android:name="com.cameronstorer.finsuma.ui.fragment.SongListPageFragment"
@@ -268,7 +268,7 @@
             app:argType="string"
             android:defaultValue="MEDIA_ALL_SONGS" />
     </fragment>
-    <!-- Finsuma: YouTube / SoundCloud in a WebView with a download button -->
+    <!-- Satsuma Player: YouTube / SoundCloud in a WebView with a download button -->
     <fragment
         android:id="@+id/finsumaWebFragment"
         android:name="com.cameronstorer.finsuma.ui.fragment.FinsumaWebFragment"

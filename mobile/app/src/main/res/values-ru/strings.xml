@@ -53,7 +53,7 @@
     <string name="album_page_release_dates_label">Релиз: %1$s (ориг. %2$s)</string>
     <string name="album_page_shuffle_button">Перемешать</string>
     <string name="album_page_tracks_count_and_duration">%1$d треков • %2$d мин</string>
-    <string name="app_name">Finsuma</string>
+    <string name="app_name">Satsuma Player</string>
     <string name="artist_adapter_radio_station_starting">Поиск…</string>
     <string name="artist_bottom_sheet_instant_mix">Мгновенный микс</string>
     <string name="artist_bottom_sheet_shuffle">Перемешать</string>
@@ -437,7 +437,7 @@
     <string name="server_unreachable_dialog_positive_button">Всё равно продолжить</string>
     <string name="server_unreachable_dialog_summary">Сервер недоступен. Если продолжить, это окно не будет появляться час.</string>
     <string name="server_unreachable_dialog_title">Сервер недоступен</string>
-    <string name="settings_about_summary">Finsuma - лёгкий open-source клиент Subsonic для Android.</string>
+    <string name="settings_about_summary">Satsuma Player - лёгкий open-source клиент Subsonic для Android.</string>
     <string name="settings_about_title">О приложении</string>
     <string name="settings_always_on_display">Always On Display</string>
     <string name="settings_allow_playlist_duplicates">Разрешить дубликаты в плейлистах</string>
@@ -478,10 +478,10 @@
     <string name="settings_precache_wifi_only_summary">Приостанавливать предкэш в мобильной сети.</string>
     <string name="settings_system_equalizer_summary">Настройки аудио системы</string>
     <string name="settings_system_equalizer_title">Системный эквалайзер</string>
-    <string name="settings_github_link">https://github.com/cameronstorer/finsuma</string>
+    <string name="settings_github_link">https://github.com/CameronStorer/satsuma-player</string>
     <string name="settings_github_summary">Следить за разработкой</string>
     <string name="settings_github_title">GitHub</string>
-    <string name="settings_support_discussion_link" translatable="false">https://github.com/cameronstorer/finsuma/discussions</string>
+    <string name="settings_support_discussion_link" translatable="false">https://github.com/CameronStorer/satsuma-player/discussions</string>
     <string name="settings_github_update">Обновления</string>
     <string name="settings_github_update_title">Проверка обновлений на GitHub</string>
     <string name="settings_github_update_summary">Автоматически проверять наличие новых APK на GitHub.</string>
@@ -619,7 +619,7 @@
     <string name="toolbar_navigation_drawer_open">Меню открыто</string>
     <string name="toolbar_navigation_drawer_closed">Меню закрыто</string>
     <string name="favorite_icon_description">Избранное</string>
-    <string name="asset_link_clipboard_label">Ссылка Finsuma</string>
+    <string name="asset_link_clipboard_label">Ссылка Satsuma Player</string>
     <string name="asset_link_label_song">UID трека</string>
     <string name="asset_link_label_album">UID альбома</string>
     <string name="asset_link_label_artist">UID исполнителя</string>
@@ -707,9 +707,9 @@
     <string name="undraw_page">unDraw</string>
     <string name="undraw_thanks">Спасибо unDraw за отличные иллюстрации!</string>
     <string name="undraw_url" translatable="false">https://undraw.co/</string>
-    <string name="widget_label">Виджет Finsuma</string>
+    <string name="widget_label">Виджет Satsuma Player</string>
     <string name="widget_not_playing">Не играет</string>
-    <string name="widget_placeholder_subtitle">Открыть Finsuma</string>
+    <string name="widget_placeholder_subtitle">Открыть Satsuma Player</string>
     <string name="widget_time_elapsed_placeholder">0:00</string>
     <string name="widget_time_duration_placeholder">0:00</string>
     <string name="widget_content_desc_album_art">Обложка</string>
@@ -782,7 +782,7 @@
         <item>@string/sleep_timer_end_of_track_label</item>
         <item>Задать время\u2026</item>
     </string-array>
-    <string name="customactivityoncrash_error_activity_error_occurred_explanation">В Finsuma произошёл сбой.</string>
+    <string name="customactivityoncrash_error_activity_error_occurred_explanation">В Satsuma Player произошёл сбой.</string>
     <string name="playlist_error_not_found_title">Плейлист не найден</string>
     <string name="playlist_error_not_found_message">Плейлист отсутствует на сервере. Он будет удалён из локального кэша.</string>
     <string name="playlist_error_not_found_toast">Плейлист удалён из кэша</string>
@@ -791,7 +791,7 @@
     <!-- Crash Activity -->
 
     <string name="ca_info_label">Инфо</string>
-    <string name="ca_info_title">Сбой Finsuma</string>
+    <string name="ca_info_title">Сбой Satsuma Player</string>
     <string name="ca_info_device_info" translatable="false">Device Information</string>
     <string name="ca_info_description">Пожалуйста, создайте issue на GitHub и приложите отчёт о сбое.</string>
     <string name="ca_info_button_close">Закрыть приложение</string>
@@ -816,7 +816,7 @@
     <string name="la_appbar_permission_title">Обзор разрешений</string>
     <string name="la_appbar_themes_title">Редактор тем</string>
     <string name="la_appbar_server_title">Редактор серверов</string>
-    <string name="la_greeting_description">Добро пожаловать в Finsuma - open-source клиент Subsonic для Android.</string>
+    <string name="la_greeting_description">Добро пожаловать в Satsuma Player - open-source клиент Subsonic для Android.</string>
     <string name="la_server_title">Настройка сервера</string>
     <string name="la_server_field_server_empty_error">Обязательное поле</string>
     <string name="la_server_field_server_url_error">Некорректный URL</string>

@@ -1,6 +1,6 @@
 {
-    "name": "Finsuma Remote",
-    "short_name": "Finsuma Remote",
+    "name": "Satsuma Player Remote",
+    "short_name": "Satsuma Player Remote",
     "start_url": "/",
     "background_color": "#000100",
     "theme_color": "#E7E7E7",

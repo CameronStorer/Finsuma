@@ -21,7 +21,7 @@
             android:paddingTop="64dp"
             android:paddingBottom="@dimen/global_padding_bottom">
 
-            <!-- Finsuma: show only one kind of result -->
+            <!-- Satsuma Player: show only one kind of result -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
