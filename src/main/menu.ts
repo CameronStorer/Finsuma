@@ -323,13 +323,17 @@ export default class MenuBuilder {
                 },
                 {
                     click() {
-                        shell.openExternal('https://github.com/CameronStorer/satsuma-player/discussions');
+                        shell.openExternal(
+                            'https://github.com/CameronStorer/satsuma-player/discussions',
+                        );
                     },
                     label: 'Community Discussions',
                 },
                 {
                     click() {
-                        shell.openExternal('https://github.com/CameronStorer/satsuma-player/issues');
+                        shell.openExternal(
+                            'https://github.com/CameronStorer/satsuma-player/issues',
+                        );
                     },
                     label: 'Search Issues',
                 },
@@ -448,7 +452,9 @@ export default class MenuBuilder {
                     },
                     {
                         click() {
-                            shell.openExternal('https://github.com/CameronStorer/satsuma-player/issues');
+                            shell.openExternal(
+                                'https://github.com/CameronStorer/satsuma-player/issues',
+                            );
                         },
                         label: 'Search Issues',
                     },
