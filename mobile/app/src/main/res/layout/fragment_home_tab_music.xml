@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Satsuma Player: pull down to refresh the home page -->
+<!-- Finsuma: pull down to refresh the home page -->
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -20,7 +20,7 @@
         android:orientation="vertical"
         android:paddingBottom="@dimen/global_padding_bottom">
 
-        <!--  Satsuma Player: Play random  -->
+        <!--  Finsuma: Play random  -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_play_random_button"
             style="@style/Widget.Material3.Button.TonalButton"
@@ -33,7 +33,7 @@
             app:iconGravity="textStart"
             android:gravity="center" />
 
-        <!--  Satsuma Player: today's mixes from the Satsuma server (shown once it has some)  -->
+        <!--  Finsuma: today's mixes from the Finsuma server (shown once it has some)  -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_daily_mixes_button"
             style="@style/Widget.Material3.Button.TonalButton"
@@ -966,7 +966,7 @@
                 android:paddingBottom="8dp" />
         </LinearLayout>
 
-        <!-- Satsuma Player: home_title_playlists -->
+        <!-- Finsuma: home_title_playlists -->
         <LinearLayout
             android:id="@+id/home_playlists_sector"
             android:layout_width="match_parent"
@@ -1018,7 +1018,7 @@
                 android:paddingBottom="8dp" />
         </LinearLayout>
 
-        <!-- Satsuma Player: home_title_genres -->
+        <!-- Finsuma: home_title_genres -->
         <LinearLayout
             android:id="@+id/home_genres_sector"
             android:layout_width="match_parent"
@@ -1061,7 +1061,7 @@
                 android:paddingBottom="8dp" />
         </LinearLayout>
 
-        <!-- Satsuma Player: home_title_random_albums -->
+        <!-- Finsuma: home_title_random_albums -->
         <LinearLayout
             android:id="@+id/home_random_albums_sector"
             android:layout_width="match_parent"

@@ -221,7 +221,7 @@
         <item name="colorSurfaceVariant">@color/md_theme_amoled_surfaceVariant</item>
     </style>
 
-    <!-- Satsuma Player: near-black surfaces like the desktop app (applied over the accent colours). -->
+    <!-- Finsuma: near-black surfaces like the desktop app (applied over the accent colours). -->
     <style name="AppTheme.Finsuma.DarkSurfaces" parent="">
         <item name="colorSurface">@color/finsuma_dark_background</item>
         <item name="colorSurfaceVariant">@color/finsuma_dark_surface_high</item>
