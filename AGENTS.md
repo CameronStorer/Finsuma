@@ -50,11 +50,13 @@ Ponytail (lazy senior / YAGNI ladder) on coding tasks. See the `ponytail` skill.
 This repo is Finsuma, a fork of Feishin. Upstream guidance above still applies to the desktop app.
 
 - `server/`: Finsuma server (Python, `server/yt-download/server.py`). YouTube/SoundCloud downloads
-  via yt-dlp, plus playlist ratings/pins (`/prefs`) because Navidrome cannot store them. The
+  via yt-dlp, plus playlist ratings/pins (`/prefs`) because Navidrome cannot store them.
+  The hub (`server/yt-download/hub.py`) keeps devices, shared settings and play history per user. The
   renderer talks to it through `src/renderer/features/youtube/api/youtube-api.ts`.
 - `mobile/`: Android app, a `git subtree` of Tempus (Kotlin/Java). Follow `mobile/AGENTS.md`
   there. The source package is `com.cameronstorer.finsuma` and the app IDs are `com.finsuma.android` (+ `.degoogled`), renamed from the upstream Tempus names, so upstream subtree pulls need their package renamed.
-- Finsuma-only desktop code: `src/renderer/features/youtube/`, playlist cover and prefs code in
+- Finsuma-only desktop code: `src/renderer/features/youtube/`, `src/renderer/features/hub/` (device sync,
+  continue from another device, shared settings, home rows from the server's play history), playlist cover and prefs code in
   `src/renderer/features/playlists/` (`utils/gradient-cover.ts`, `utils/playlist-cover-jobs.ts`,
   `utils/playlist-prefs.ts`). Changes to upstream files are marked with a `Finsuma:` comment.
 - Personal settings (service address) go in `.env.local`, never in code.
