@@ -729,20 +729,11 @@ public class SettingsContainerFragment extends PreferenceFragmentCompat {
         });
     }
 
+    private final android.os.Handler scanPollHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
     private void actionScan() {
         findPreference("scan_library").setOnPreferenceClickListener(preference -> {
-            settingViewModel.launchScan(new ScanCallback() {
-                @Override
-                public void onError(Exception exception) {
-                    findPreference("scan_library").setSummary(exception.getMessage());
-                }
-
-                @Override
-                public void onSuccess(boolean isScanning, long count) {
-                    findPreference("scan_library").setSummary(getString(R.string.settings_scan_result, count));
-                    if (isScanning) getScanStatus();
-                }
-            });
+            settingViewModel.launchScan(scanCallback());
 
             return true;
         });
@@ -922,19 +913,28 @@ public class SettingsContainerFragment extends PreferenceFragmentCompat {
         });
     }
 
-    private void getScanStatus() {
-        settingViewModel.getScanStatus(new ScanCallback() {
+    // Finsuma: poll once a second while the server scans, then say it finished (it used to
+    // poll with no delay, and never past the first reply because "scanning" always read false).
+    private ScanCallback scanCallback() {
+        return new ScanCallback() {
             @Override
             public void onError(Exception exception) {
+                if (!isAdded()) return;
                 findPreference("scan_library").setSummary(exception.getMessage());
             }
 
             @Override
             public void onSuccess(boolean isScanning, long count) {
-                findPreference("scan_library").setSummary(getString(R.string.settings_scan_result, count));
-                if (isScanning) getScanStatus();
+                if (!isAdded()) return;
+                findPreference("scan_library").setSummary(getString(
+                        isScanning ? R.string.settings_scan_result : R.string.settings_scan_done, count));
+                if (isScanning) {
+                    scanPollHandler.postDelayed(() -> {
+                        if (isAdded()) settingViewModel.getScanStatus(scanCallback());
+                    }, 1000);
+                }
             }
-        });
+        };
     }
 
     private void actionKeepScreenOn() {

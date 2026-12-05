@@ -89,8 +89,14 @@ export function BaseImage({
     const [debouncedImageRequest] = useDebouncedValue(rawImageRequest, 100, {
         waitForInitial: true,
     });
+    // Finsuma: while the debounce catches up after a recycled row gets a new item, load nothing
+    // instead of the old request, so a row never shows the previous song's cover.
     const effectiveImageRequest =
-        isInSessionCache || !enableDebounce ? rawImageRequest : debouncedImageRequest;
+        isInSessionCache ||
+        !enableDebounce ||
+        debouncedImageRequest?.cacheKey === rawImageRequest?.cacheKey
+            ? rawImageRequest
+            : undefined;
 
     const [hasLoadedInInstance, setHasLoadedInInstance] = useState(false);
 
