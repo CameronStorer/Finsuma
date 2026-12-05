@@ -105,6 +105,8 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
                 MediaManager.setResumePoint(player.currentMediaItem, player.currentPosition)
             }
             updateWidget(player)
+            // Finsuma: keep the hub's device entry fresh (throttled to every 15 s inside).
+            FinsumaHub.reportDevice(this@BaseMediaService, player, false)
             widgetUpdateHandler.postDelayed(this, WIDGET_UPDATE_INTERVAL_MS)
         }
     }
@@ -316,6 +318,7 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 Log.d(TAG, "onMediaItemTransition" + player.currentMediaItemIndex)
+                FinsumaHub.reportDevice(this@BaseMediaService, player, true) // Finsuma
                 if (mediaItem == null) return
                 ReplayGainUtil.applyGain(player, mediaItem)
 
@@ -515,6 +518,8 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 Log.d(TAG, "onIsPlayingChanged " + player.currentMediaItemIndex)
+                // Finsuma: tell the hub right away, so other devices can offer to continue.
+                FinsumaHub.reportDevice(this@BaseMediaService, player, true)
                 if (!isPlaying) {
                     MediaManager.setResumePoint(
                         player.currentMediaItem,

@@ -857,7 +857,20 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         bind.topSongsRecyclerView.setAdapter(topSongAdapter);
         setTopSongsMediaBrowserListenableFuture();
         reapplyTopSongsPlayback();
+        // Finsuma: "On repeat" from the Finsuma server's play history (every device) when it has
+        // one; this phone's own history below is the fallback.
+        final boolean[] fromHub = {false};
+        com.cameronstorer.finsuma.util.FinsumaHub.fetchOnRepeat(requireContext(), songs -> {
+            if (bind == null || topSongAdapter == null || !isAdded()) return;
+            fromHub[0] = true;
+            bind.homeGridTracksSector.setVisibility(View.VISIBLE);
+            bind.afterGridDivider.setVisibility(View.VISIBLE);
+            bind.topSongsRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), UIUtil.getSpanCount(songs.size(), 5), GridLayoutManager.HORIZONTAL, false));
+            topSongAdapter.setItems(songs);
+            reapplyTopSongsPlayback();
+        });
         homeViewModel.getChronologySample(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), chronologies -> {
+            if (fromHub[0]) return;
             if (chronologies == null || chronologies.isEmpty()) {
                 if (bind != null) bind.homeGridTracksSector.setVisibility(View.GONE);
                 if (bind != null) bind.afterGridDivider.setVisibility(View.GONE);

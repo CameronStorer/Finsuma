@@ -687,6 +687,8 @@ public class MediaManager {
     public static void scrobble(MediaItem mediaItem, boolean submission) {
         if (mediaItem != null && mediaItem.mediaMetadata.extras != null && Preferences.isScrobblingEnabled()) {
             getSongRepository().scrobble(mediaItem.mediaMetadata.extras.getString("id"), submission);
+            // Finsuma: log counted plays on the Finsuma server too (home rows, monthly recap).
+            if (submission) com.cameronstorer.finsuma.util.FinsumaHub.recordPlay(mediaItem);
         }
     }
 

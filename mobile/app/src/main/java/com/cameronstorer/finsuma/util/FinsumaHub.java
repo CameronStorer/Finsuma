@@ -1,0 +1,342 @@
+package com.cameronstorer.finsuma.util;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
+
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
+import androidx.media3.session.MediaBrowser;
+
+import com.cameronstorer.finsuma.App;
+import com.cameronstorer.finsuma.service.MediaManager;
+import com.cameronstorer.finsuma.subsonic.base.ApiResponse;
+import com.cameronstorer.finsuma.subsonic.models.Child;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.common.util.concurrent.ListenableFuture;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+import okhttp3.MediaType;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+
+/**
+ * Finsuma: the hub on the Finsuma server (server/yt-download/hub.py), shared with the desktop app.
+ * Reports what this phone is playing, logs plays, offers to continue another device's session,
+ * shares the Auto DJ settings, and feeds the "On repeat" home row. Everything is best effort:
+ * with an older or unreachable Finsuma server the app just behaves as before.
+ */
+public final class FinsumaHub {
+    private static final String TAG = "FinsumaHub";
+    private static final String PREFS = "finsuma_hub";
+    private static final MediaType JSON = MediaType.get("application/json");
+    private static final long HEARTBEAT_MS = 15_000L;
+    private static final long BASE_CACHE_MS = 10 * 60_000L;
+    private static final long BACKOFF_MS = 5 * 60_000L;
+    private static final long RESUME_RECHECK_MS = 2 * 60_000L;
+    private static final int MAX_QUEUE = 1000;
+    private static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static String base;
+    private static long baseFoundAt;
+    private static long pausedUntil;
+    private static long lastHeartbeat;
+    private static long lastResumeCheck;
+    private static double dismissedResume;
+
+    private FinsumaHub() {}
+
+    // ------------------------------------------------------------------ plumbing
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    public static String deviceId(Context context) {
+        String id = prefs(context).getString("device_id", null);
+        if (id == null) {
+            id = "android-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+            prefs(context).edit().putString("device_id", id).apply();
+        }
+        return id;
+    }
+
+    /** Runs a hub call off the main thread; returns the JSON reply or null. Call on IO only. */
+    private static JSONObject call(Context context, String method, String path, JSONObject body) {
+        long now = SystemClock.elapsedRealtime();
+        if (now < pausedUntil) return null;
+        try {
+            if (base == null || now - baseFoundAt > BASE_CACHE_MS) {
+                base = FinsumaService.reachableBase(context);
+                baseFoundAt = now;
+            }
+            if (base == null) throw new IllegalStateException("Finsuma server not reachable");
+            Request.Builder builder = FinsumaService.authed(context, base + path);
+            if (body != null) builder.method(method, RequestBody.create(body.toString(), JSON));
+            try (Response response = FinsumaService.HTTP.newCall(builder.build()).execute()) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    throw new IllegalStateException("hub " + path + " answered " + response.code());
+                }
+                return new JSONObject(response.body().string());
+            }
+        } catch (Exception e) {
+            Log.d(TAG, "Hub unavailable, retrying in 5 minutes: " + e.getMessage());
+            pausedUntil = now + BACKOFF_MS;
+            base = null;
+            return null;
+        }
+    }
+
+    private static JSONObject songJson(Bundle extras) throws Exception {
+        if (extras == null || extras.getString("id") == null) return null;
+        if (!Constants.MEDIA_TYPE_MUSIC.equals(extras.getString("type"))) return null;
+        return new JSONObject()
+                .put("id", extras.getString("id"))
+                .put("title", extras.getString("title"))
+                .put("artist", extras.getString("artist"))
+                .put("artistId", extras.getString("artistId"))
+                .put("album", extras.getString("album"))
+                .put("albumId", extras.getString("albumId"))
+                .put("coverArt", extras.getString("coverArtId"))
+                .put("duration", extras.getInt("duration"));
+    }
+
+    // ------------------------------------------------------------------ devices and plays
+
+    /** Tell the hub what this phone is playing. Call on the main thread (reads the player). */
+    public static void reportDevice(Context context, Player player, boolean force) {
+        long now = SystemClock.elapsedRealtime();
+        if (!force && now - lastHeartbeat < HEARTBEAT_MS) return;
+        lastHeartbeat = now;
+        try {
+            MediaItem current = player.getCurrentMediaItem();
+            JSONObject song = current != null ? songJson(current.mediaMetadata.extras) : null;
+            JSONArray queue = new JSONArray();
+            int count = Math.min(player.getMediaItemCount(), MAX_QUEUE);
+            for (int i = 0; i < count; i++) {
+                Bundle extras = player.getMediaItemAt(i).mediaMetadata.extras;
+                String id = extras != null ? extras.getString("id") : null;
+                queue.put(id != null ? id : player.getMediaItemAt(i).mediaId);
+            }
+            JSONObject body = new JSONObject()
+                    .put("name", Build.MODEL)
+                    .put("platform", "android")
+                    .put("playing", song != null && player.isPlaying())
+                    .put("position", player.getCurrentPosition() / 1000.0)
+                    .put("index", player.getCurrentMediaItemIndex())
+                    .put("queue", song != null ? queue : new JSONArray());
+            if (song != null) body.put("song", song);
+            Context app = context.getApplicationContext();
+            IO.execute(() -> call(app, "PUT", "/devices/" + deviceId(app), body));
+        } catch (Exception e) {
+            Log.d(TAG, "reportDevice: " + e.getMessage());
+        }
+    }
+
+    /** Log a counted play (same moment the server scrobble is sent). */
+    public static void recordPlay(MediaItem item) {
+        if (item == null) return;
+        try {
+            JSONObject song = songJson(item.mediaMetadata.extras);
+            if (song == null) return;
+            Context app = App.getContext();
+            JSONObject body = new JSONObject()
+                    .put("deviceId", deviceId(app))
+                    .put("playedAt", System.currentTimeMillis())
+                    .put("song", song);
+            IO.execute(() -> call(app, "POST", "/plays", body));
+        } catch (Exception e) {
+            Log.d(TAG, "recordPlay: " + e.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------------ continue from another device
+
+    /** On app open: sync settings, then offer "Continue from Desktop at 2:31?" if it is newer. */
+    public static void onAppResume(Activity activity, ListenableFuture<MediaBrowser> browser) {
+        Context app = activity.getApplicationContext();
+        IO.execute(() -> syncSettings(app));
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastResumeCheck < RESUME_RECHECK_MS) return;
+        lastResumeCheck = now;
+        IO.execute(() -> {
+            JSONObject reply = call(app, "GET", "/resume?device=" + deviceId(app), null);
+            JSONObject device = reply != null ? reply.optJSONObject("resume") : null;
+            JSONObject song = device != null ? device.optJSONObject("song") : null;
+            if (song == null || device.optDouble("played") == dismissedResume) return;
+            MAIN.post(() -> showResume(activity, browser, device, song));
+        });
+    }
+
+    private static void showResume(Activity activity, ListenableFuture<MediaBrowser> browser,
+                                   JSONObject device, JSONObject song) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        try {
+            if (browser != null && browser.isDone() && browser.get().isPlaying()) return;
+        } catch (Exception ignored) {
+            // no player yet: nothing is playing
+        }
+        long position = (long) device.optDouble("position", 0);
+        String at = String.format(Locale.US, "%d:%02d", position / 60, position % 60);
+        String message = song.optString("title", "") + " - " + song.optString("artist", "");
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle("Continue from " + device.optString("name", "your other device") + " at " + at + "?")
+                .setMessage(message)
+                .setNegativeButton("Not now", (d, w) -> dismissedResume = device.optDouble("played"))
+                .setPositiveButton("Continue", (d, w) -> startSession(activity, browser, device))
+                .show();
+    }
+
+    private static void startSession(Activity activity, ListenableFuture<MediaBrowser> browser, JSONObject device) {
+        dismissedResume = device.optDouble("played");
+        JSONArray queue = device.optJSONArray("queue");
+        String songId = device.optJSONObject("song").optString("id");
+        int index = device.optInt("index", 0);
+        long positionMs = (long) (device.optDouble("position", 0) * 1000);
+        IO.execute(() -> {
+            List<String> ids = new ArrayList<>();
+            if (queue != null && queue.length() > 0) {
+                int start = Math.max(0, index - 50);
+                int end = Math.min(queue.length(), index + 200);
+                for (int i = start; i < end; i++) ids.add(queue.optString(i));
+            } else {
+                ids.add(songId);
+            }
+            List<Child> songs = fetchSongs(ids);
+            int startIndex = 0;
+            for (int i = 0; i < songs.size(); i++) {
+                if (songs.get(i).getId().equals(songId)) {
+                    startIndex = i;
+                    break;
+                }
+            }
+            final int finalIndex = startIndex;
+            if (!songs.isEmpty()) {
+                MAIN.post(() -> MediaManager.startQueue(browser, songs, finalIndex, positionMs));
+            }
+        });
+    }
+
+    /** Full songs from the music server, in order, skipping any it no longer has. Call on IO. */
+    private static List<Child> fetchSongs(List<String> ids) {
+        List<Child> songs = new ArrayList<>();
+        for (String id : ids) {
+            try {
+                retrofit2.Response<ApiResponse> response = App.getSubsonicClientInstance(false)
+                        .getBrowsingClient().getSong(id).execute();
+                ApiResponse body = response.body();
+                if (body != null && body.getSubsonicResponse().getSong() != null) {
+                    songs.add(body.getSubsonicResponse().getSong());
+                }
+            } catch (Exception e) {
+                Log.d(TAG, "getSong " + id + ": " + e.getMessage());
+            }
+        }
+        return songs;
+    }
+
+    // ------------------------------------------------------------------ shared settings
+
+    private static JSONObject localAutoDj() throws Exception {
+        return new JSONObject()
+                .put("enabled", Preferences.isAutoDjEnabled())
+                .put("mode", Preferences.getAutoDjMode())
+                .put("songStrategy", Preferences.getAutoDjStrategy())
+                .put("itemCount", Preferences.getAutoDjItemCount())
+                .put("timing", Preferences.getAutoDjTiming())
+                .put("onlySimilar", Preferences.isAutoDjOnlySimilar())
+                .put("allowDuplicates", Preferences.isAutoDjAllowDuplicates());
+    }
+
+    private static void applyAutoDj(JSONObject remote) {
+        SharedPreferences.Editor edit = App.getInstance().getPreferences().edit();
+        if (remote.has("enabled")) edit.putBoolean(Preferences.AUTO_DJ_ENABLED, remote.optBoolean("enabled"));
+        if (remote.has("mode")) edit.putString("auto_dj_mode", remote.optString("mode"));
+        if (remote.has("songStrategy")) edit.putString("auto_dj_strategy", remote.optString("songStrategy"));
+        if (remote.has("itemCount")) edit.putInt("auto_dj_item_count", remote.optInt("itemCount"));
+        if (remote.has("timing")) edit.putInt("auto_dj_timing", remote.optInt("timing"));
+        if (remote.has("onlySimilar")) edit.putBoolean("auto_dj_only_similar", remote.optBoolean("onlySimilar"));
+        if (remote.has("allowDuplicates")) edit.putBoolean("auto_dj_allow_duplicates", remote.optBoolean("allowDuplicates"));
+        edit.apply();
+    }
+
+    /**
+     * Two-way sync of the Auto DJ settings: a newer copy on the server wins, otherwise a local
+     * change since the last sync is sent up. Call on IO.
+     */
+    private static void syncSettings(Context context) {
+        try {
+            JSONObject reply = call(context, "GET", "/settings", null);
+            if (reply == null) return;
+            SharedPreferences prefs = prefs(context);
+            double syncedAt = Double.longBitsToDouble(prefs.getLong("settings_synced_at", 0));
+            double updated = reply.optDouble("updated", 0);
+            JSONObject remote = reply.optJSONObject("settings");
+            JSONObject remoteAutoDj = remote != null ? remote.optJSONObject("autoDJ") : null;
+            if (remoteAutoDj != null && updated > syncedAt) {
+                applyAutoDj(remoteAutoDj);
+                prefs.edit()
+                        .putLong("settings_synced_at", Double.doubleToLongBits(updated))
+                        .putString("settings_synced_json", localAutoDj().toString())
+                        .apply();
+                return;
+            }
+            String local = localAutoDj().toString();
+            if (!local.equals(prefs.getString("settings_synced_json", null))) {
+                // Merge into the server copy so desktop-only keys (album strategy) are kept.
+                JSONObject merged = remoteAutoDj != null ? remoteAutoDj : new JSONObject();
+                JSONObject mine = new JSONObject(local);
+                for (java.util.Iterator<String> keys = mine.keys(); keys.hasNext(); ) {
+                    String key = keys.next();
+                    merged.put(key, mine.get(key));
+                }
+                JSONObject saved = call(context, "PUT", "/settings", new JSONObject().put("autoDJ", merged));
+                if (saved != null) {
+                    prefs.edit()
+                            .putLong("settings_synced_at", Double.doubleToLongBits(saved.optDouble("updated", 0)))
+                            .putString("settings_synced_json", local)
+                            .apply();
+                }
+            }
+        } catch (Exception e) {
+            Log.d(TAG, "syncSettings: " + e.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------------ home rows
+
+    /** Songs you have played most in the last 30 days, on any device. Delivered on the main thread. */
+    public static void fetchOnRepeat(Context context, Consumer<List<Child>> done) {
+        Context app = context.getApplicationContext();
+        IO.execute(() -> {
+            JSONObject home = call(app, "GET", "/home", null);
+            JSONArray rows = home != null ? home.optJSONArray("onRepeat") : null;
+            if (rows == null || rows.length() == 0) return;
+            List<String> ids = new ArrayList<>();
+            for (int i = 0; i < Math.min(rows.length(), 20); i++) {
+                JSONObject song = rows.optJSONObject(i);
+                if (song != null) ids.add(song.optString("id"));
+            }
+            List<Child> songs = fetchSongs(ids);
+            if (!songs.isEmpty()) MAIN.post(() -> done.accept(songs));
+        });
+    }
+}

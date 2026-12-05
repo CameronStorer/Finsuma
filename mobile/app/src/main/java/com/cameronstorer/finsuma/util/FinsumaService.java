@@ -39,7 +39,7 @@ public final class FinsumaService {
     private static final String PREFS = "finsuma_service";
     private static final String KEY_URL = "url";
     private static final String KEY_TOKEN = "token";
-    private static final OkHttpClient HTTP = new OkHttpClient.Builder()
+    static final OkHttpClient HTTP = new OkHttpClient.Builder()
             .connectTimeout(5, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build();
@@ -157,7 +157,7 @@ public final class FinsumaService {
     }
 
     /** Adds whichever credentials we have: the optional token and the Navidrome sign-in. */
-    private static Request.Builder authed(Context context, String url) {
+    static Request.Builder authed(Context context, String url) {
         Request.Builder builder = new Request.Builder().url(url).header("X-Subsonic-Auth", subsonicAuth());
         String token = token(context);
         if (!token.isEmpty()) builder.header("X-Token", token);
@@ -165,7 +165,7 @@ public final class FinsumaService {
     }
 
     /** Finds the first Finsuma server address that answers (remembers it). Call off the main thread. */
-    private static String reachableBase(Context context) {
+    static String reachableBase(Context context) {
         for (String base : candidateUrls(context)) {
             try (Response health = HTTP.newCall(new Request.Builder().url(base + "/health").build()).execute()) {
                 if (!health.isSuccessful()) continue;
