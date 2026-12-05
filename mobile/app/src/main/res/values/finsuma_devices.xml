@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Finsuma: live device sync -->
+<resources>
+    <string name="settings_title_devices">Your devices</string>
+    <string name="settings_live_sync">Live device sync</string>
+    <string name="settings_live_sync_summary">Your music follows you between devices. Open the app and it is ready where you left off, without pressing Continue. Start playing here and your other device pauses.</string>
+</resources>

@@ -107,6 +107,7 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
             updateWidget(player)
             // Finsuma: keep the hub's device entry fresh (throttled to every 15 s inside).
             FinsumaHub.reportDevice(this@BaseMediaService, player, false)
+            FinsumaHub.checkLive(this@BaseMediaService, player) // Finsuma: live device sync
             SmoothTransitions.tick(player) // Finsuma: Auto DJ fade out near the end of a song
             widgetUpdateHandler.postDelayed(this, WIDGET_UPDATE_INTERVAL_MS)
         }
@@ -522,6 +523,7 @@ open class BaseMediaService : MediaLibraryService(), MediaManager.QueueTarget {
                 Log.d(TAG, "onIsPlayingChanged " + player.currentMediaItemIndex)
                 // Finsuma: tell the hub right away, so other devices can offer to continue.
                 FinsumaHub.reportDevice(this@BaseMediaService, player, true)
+                if (isPlaying) FinsumaHub.onPlayStarted(this@BaseMediaService, player) // Finsuma
                 if (!isPlaying) SmoothTransitions.restore(player)
                 if (!isPlaying) {
                     MediaManager.setResumePoint(

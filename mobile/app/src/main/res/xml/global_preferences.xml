@@ -291,6 +291,15 @@
             android:key="auto_dj_smooth_transitions" />
     </com.cameronstorer.finsuma.util.ClickablePreferenceCategory>
 
+    <!-- Finsuma: live device sync -->
+    <com.cameronstorer.finsuma.util.ClickablePreferenceCategory app:title="@string/settings_title_devices">
+        <SwitchPreference
+            android:title="@string/settings_live_sync"
+            android:defaultValue="true"
+            android:summary="@string/settings_live_sync_summary"
+            android:key="finsuma_live_sync" />
+    </com.cameronstorer.finsuma.util.ClickablePreferenceCategory>
+
     <com.cameronstorer.finsuma.util.ClickablePreferenceCategory app:title="@string/settings_title_battery">
         <SwitchPreference
             android:title="@string/settings_background_wifi_only"

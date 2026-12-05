@@ -39,8 +39,8 @@ import okhttp3.Response;
 
 /**
  * Finsuma: the hub on the Finsuma server (server/yt-download/hub.py), shared with the desktop app.
- * Reports what this phone is playing, logs plays, offers to continue another device's session,
- * shares the Auto DJ settings, and feeds the "On repeat" home row. Everything is best effort:
+ * Reports what this phone is playing, logs plays, keeps playback live across devices (or, with live
+ * sync off, offers to continue another device's session), shares the Auto DJ settings, and feeds the "On repeat" home row. Everything is best effort:
  * with an older or unreachable Finsuma server the app just behaves as before.
  */
 public final class FinsumaHub {
@@ -51,6 +51,8 @@ public final class FinsumaHub {
     private static final long BASE_CACHE_MS = 10 * 60_000L;
     private static final long BACKOFF_MS = 5 * 60_000L;
     private static final long RESUME_RECHECK_MS = 2 * 60_000L;
+    private static final long LIVE_RECHECK_MS = 10_000L;
+    private static final long LIVE_POLL_MS = 5_000L;
     private static final int MAX_QUEUE = 1000;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -61,6 +63,10 @@ public final class FinsumaHub {
     private static long lastHeartbeat;
     private static long lastResumeCheck;
     private static double dismissedResume;
+    private static long lastLivePoll;
+    private static volatile boolean livePolling;
+    /** The device whose session this phone holds, so pressing play can catch up with it. */
+    private static volatile String followed;
 
     private FinsumaHub() {}
 
@@ -170,30 +176,157 @@ public final class FinsumaHub {
 
     // ------------------------------------------------------------------ continue from another device
 
-    /** On app open: sync settings, then offer "Continue from Desktop at 2:31?" if it is newer. */
+    /**
+     * On app open: sync settings, then pick up a newer session from another device. With live
+     * sync (the default) it is loaded right away, ready to play; otherwise "Continue from Desktop
+     * at 2:31?" is offered.
+     */
     public static void onAppResume(Activity activity, ListenableFuture<MediaBrowser> browser) {
         Context app = activity.getApplicationContext();
         IO.execute(() -> syncSettings(app));
+        boolean live = Preferences.isLiveSyncEnabled();
         long now = SystemClock.elapsedRealtime();
-        if (now - lastResumeCheck < RESUME_RECHECK_MS) return;
+        if (now - lastResumeCheck < (live ? LIVE_RECHECK_MS : RESUME_RECHECK_MS)) return;
         lastResumeCheck = now;
         IO.execute(() -> {
             JSONObject reply = call(app, "GET", "/resume?device=" + deviceId(app), null);
             JSONObject device = reply != null ? reply.optJSONObject("resume") : null;
             JSONObject song = device != null ? device.optJSONObject("song") : null;
-            if (song == null || device.optDouble("played") == dismissedResume) return;
-            MAIN.post(() -> showResume(activity, browser, device, song));
+            if (song == null) return;
+            if (live) {
+                double position = livePosition(device, reply.optDouble("now", 0));
+                MAIN.post(() -> pickUp(activity, browser, device, song, position));
+            } else if (device.optDouble("played") != dismissedResume) {
+                MAIN.post(() -> showResume(activity, browser, device, song));
+            }
+        });
+    }
+
+    /** Where another device is in its song now, in seconds (server clock). */
+    private static double livePosition(JSONObject device, double serverNow) {
+        double position = device.optDouble("position", 0);
+        if (device.optBoolean("playing") && serverNow > 0) {
+            position += Math.max(0, serverNow - device.optDouble("updated", serverNow));
+        }
+        return position;
+    }
+
+    private static boolean isPlaying(ListenableFuture<MediaBrowser> browser) {
+        try {
+            return browser != null && browser.isDone() && browser.get().isPlaying();
+        } catch (Exception ignored) {
+            return false; // no player yet: nothing is playing
+        }
+    }
+
+    private static String currentSongId(Player player) {
+        MediaItem item = player != null ? player.getCurrentMediaItem() : null;
+        Bundle extras = item != null ? item.mediaMetadata.extras : null;
+        return extras != null ? extras.getString("id") : null;
+    }
+
+    /** Live sync: load the newer session ready to play, without asking. */
+    private static void pickUp(Activity activity, ListenableFuture<MediaBrowser> browser,
+                               JSONObject device, JSONObject song, double position) {
+        if (isPlaying(browser)) return;
+        followed = device.optString("id");
+        try {
+            if (browser != null && browser.isDone()
+                    && song.optString("id").equals(currentSongId(browser.get()))) {
+                return; // already holding this song: play catches up with the other device
+            }
+        } catch (Exception ignored) {
+            // no player yet
+        }
+        startSession(activity, browser, device, (long) (position * 1000), false);
+        long at = (long) position;
+        android.widget.Toast.makeText(activity.getApplicationContext(),
+                String.format(Locale.US, "Picked up from %s at %d:%02d",
+                        device.optString("name", "your other device"), at / 60, at % 60),
+                android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Live sync, while this phone plays (called every second from the player service, polls
+     * every 5 s): when another device started playing after us, it has the music now, so pause.
+     */
+    public static void checkLive(Context context, Player player) {
+        long now = SystemClock.elapsedRealtime();
+        if (livePolling || now - lastLivePoll < LIVE_POLL_MS || !Preferences.isLiveSyncEnabled()) return;
+        lastLivePoll = now;
+        livePolling = true;
+        Context app = context.getApplicationContext();
+        IO.execute(() -> {
+            try {
+                JSONObject reply = call(app, "GET", "/devices", null);
+                JSONArray devices = reply != null ? reply.optJSONArray("devices") : null;
+                if (devices == null) return;
+                String me = deviceId(app);
+                JSONObject mine = null;
+                JSONObject newer = null;
+                for (int i = 0; i < devices.length(); i++) {
+                    JSONObject d = devices.optJSONObject(i);
+                    if (d != null && me.equals(d.optString("id"))) mine = d;
+                }
+                if (mine == null || !mine.optBoolean("playing")) return; // not reported yet
+                double myStart = mine.optDouble("started", 0);
+                for (int i = 0; i < devices.length(); i++) {
+                    JSONObject d = devices.optJSONObject(i);
+                    if (d == null || me.equals(d.optString("id")) || !d.optBoolean("online")
+                            || !d.optBoolean("playing") || d.optJSONObject("song") == null) continue;
+                    double started = d.optDouble("started", 0);
+                    if (started > myStart && (newer == null || started > newer.optDouble("started", 0))) {
+                        newer = d;
+                    }
+                }
+                if (newer == null) return;
+                JSONObject leader = newer;
+                MAIN.post(() -> {
+                    if (!player.isPlaying()) return;
+                    player.pause();
+                    followed = leader.optString("id");
+                    android.widget.Toast.makeText(app,
+                            "Now playing on " + leader.optString("name", "another device"),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                });
+            } finally {
+                livePolling = false;
+            }
+        });
+    }
+
+    /** Live sync: pressing play on a held session jumps to where the other device is now. */
+    public static void onPlayStarted(Context context, Player player) {
+        String from = followed;
+        followed = null;
+        String songId = currentSongId(player);
+        if (from == null || songId == null || !Preferences.isLiveSyncEnabled()) return;
+        Context app = context.getApplicationContext();
+        IO.execute(() -> {
+            JSONObject reply = call(app, "GET", "/devices", null);
+            JSONArray devices = reply != null ? reply.optJSONArray("devices") : null;
+            if (devices == null) return;
+            for (int i = 0; i < devices.length(); i++) {
+                JSONObject d = devices.optJSONObject(i);
+                JSONObject song = d != null ? d.optJSONObject("song") : null;
+                if (song == null || !from.equals(d.optString("id")) || !songId.equals(song.optString("id"))) continue;
+                long target = (long) (livePosition(d, reply.optDouble("now", 0)) * 1000);
+                MAIN.post(() -> {
+                    long duration = player.getDuration();
+                    if (songId.equals(currentSongId(player))
+                            && Math.abs(target - player.getCurrentPosition()) > 2000
+                            && (duration <= 0 || target < duration)) {
+                        player.seekTo(target);
+                    }
+                });
+                return;
+            }
         });
     }
 
     private static void showResume(Activity activity, ListenableFuture<MediaBrowser> browser,
                                    JSONObject device, JSONObject song) {
-        if (activity.isFinishing() || activity.isDestroyed()) return;
-        try {
-            if (browser != null && browser.isDone() && browser.get().isPlaying()) return;
-        } catch (Exception ignored) {
-            // no player yet: nothing is playing
-        }
+        if (activity.isFinishing() || activity.isDestroyed() || isPlaying(browser)) return;
         long position = (long) device.optDouble("position", 0);
         String at = String.format(Locale.US, "%d:%02d", position / 60, position % 60);
         String message = song.optString("title", "") + " - " + song.optString("artist", "");
@@ -201,16 +334,17 @@ public final class FinsumaHub {
                 .setTitle("Continue from " + device.optString("name", "your other device") + " at " + at + "?")
                 .setMessage(message)
                 .setNegativeButton("Not now", (d, w) -> dismissedResume = device.optDouble("played"))
-                .setPositiveButton("Continue", (d, w) -> startSession(activity, browser, device))
+                .setPositiveButton("Continue", (d, w) -> startSession(activity, browser, device,
+                        (long) (device.optDouble("position", 0) * 1000), true))
                 .show();
     }
 
-    private static void startSession(Activity activity, ListenableFuture<MediaBrowser> browser, JSONObject device) {
+    private static void startSession(Activity activity, ListenableFuture<MediaBrowser> browser,
+                                     JSONObject device, long positionMs, boolean play) {
         dismissedResume = device.optDouble("played");
         JSONArray queue = device.optJSONArray("queue");
         String songId = device.optJSONObject("song").optString("id");
         int index = device.optInt("index", 0);
-        long positionMs = (long) (device.optDouble("position", 0) * 1000);
         IO.execute(() -> {
             List<String> ids = new ArrayList<>();
             if (queue != null && queue.length() > 0) {
@@ -230,7 +364,11 @@ public final class FinsumaHub {
             }
             final int finalIndex = startIndex;
             if (!songs.isEmpty()) {
-                MAIN.post(() -> MediaManager.startQueue(browser, songs, finalIndex, positionMs));
+                MAIN.post(() -> {
+                    // Live pickup waits for play; never cut in if something started meanwhile.
+                    if (!play && isPlaying(browser)) return;
+                    MediaManager.startQueue(browser, songs, finalIndex, positionMs, play);
+                });
             }
         });
     }

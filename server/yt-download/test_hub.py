@@ -55,6 +55,22 @@ class HubTest(unittest.TestCase):
         self.hub.put_device("cam", "idle", {"song": song(3)})
         self.assertEqual(self.hub.resume("cam", "brand-new")["id"], "desk")
 
+    def test_started_marks_when_playback_began(self):
+        first = self.hub.put_device("cam", "phone", {"song": song(1), "playing": True})
+        time.sleep(0.01)
+        # Heartbeats while playing keep the start time, so an older session stays older.
+        again = self.hub.put_device("cam", "phone", {"song": song(2), "playing": True})
+        self.assertEqual(again["started"], first["started"])
+        time.sleep(0.01)
+        desk = self.hub.put_device("cam", "desk", {"song": song(3), "playing": True})
+        self.assertGreater(desk["started"], first["started"])
+        # Pausing keeps it; playing again is a new start.
+        self.hub.put_device("cam", "phone", {"song": song(2), "playing": False})
+        time.sleep(0.01)
+        self.assertGreater(
+            self.hub.put_device("cam", "phone", {"song": song(2), "playing": True})["started"],
+            desk["started"])
+
     def test_settings_merge_and_remove(self):
         self.hub.put_settings("cam", {"autoDj": {"enabled": True}, "theme": "dark"})
         self.hub.put_settings("cam", {"theme": None})
