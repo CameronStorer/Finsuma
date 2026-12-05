@@ -440,7 +440,9 @@ export default class MenuBuilder {
                     },
                     {
                         click() {
-                            shell.openExternal('https://github.com/CameronStorer/finsuma/discussions');
+                            shell.openExternal(
+                                'https://github.com/CameronStorer/finsuma/discussions',
+                            );
                         },
                         label: 'Community Discussions',
                     },
