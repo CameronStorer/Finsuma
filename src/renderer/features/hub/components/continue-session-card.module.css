@@ -1,0 +1,28 @@
+.card {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 7rem;
+    z-index: 300;
+    display: flex;
+    gap: var(--theme-spacing-md);
+    align-items: center;
+    width: min(26rem, calc(100vw - 3rem));
+    padding: var(--theme-spacing-md);
+    background: var(--theme-colors-surface);
+    border: 1px solid var(--theme-colors-border);
+    border-radius: var(--theme-radius-md);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.cover {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    border-radius: var(--theme-radius-sm);
+}
+
+.info {
+    flex: 1;
+    min-width: 0;
+}

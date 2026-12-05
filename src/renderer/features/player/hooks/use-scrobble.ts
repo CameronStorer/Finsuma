@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 
 import { useItemImageUrl } from '/@/renderer/components/item-image/item-image';
+import { recordHubPlay } from '/@/renderer/features/hub/hooks/use-hub-sync';
 import { usePlayerEvents } from '/@/renderer/features/player/audio-player/hooks/use-player-events';
 import { useSendScrobble } from '/@/renderer/features/player/mutations/scrobble-mutation';
 import {
@@ -347,6 +348,8 @@ export const useScrobble = () => {
                 });
 
                 if (shouldSubmitScrobble) {
+                    // Finsuma: log the play on the Finsuma server too (home rows, monthly recap).
+                    recordHubPlay(currentSong);
                     sendScrobble.mutate(
                         {
                             apiClientProps: { serverId: currentSong._serverId || '' },

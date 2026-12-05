@@ -128,7 +128,8 @@ const subsonicAuth = () => useAuthStore.getState().currentServer?.credential || 
 
 export const hasServerLogin = () => Boolean(subsonicAuth());
 
-const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
+// Also used by the hub client (features/hub/api/hub-api.ts).
+export const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
     const { token } = getYoutubeConfig();
     const authHeaders: Record<string, string> = { 'X-Subsonic-Auth': subsonicAuth() };
     if (token) authHeaders['X-Token'] = token;

@@ -1,0 +1,16 @@
+.recap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--theme-spacing-md);
+    padding: var(--theme-spacing-lg);
+    background: var(--theme-colors-surface);
+    border: 1px solid var(--theme-colors-border);
+    border-radius: var(--theme-radius-md);
+}
+
+.stat {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
