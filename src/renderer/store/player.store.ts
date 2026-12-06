@@ -73,7 +73,8 @@ interface Actions {
     setCrossfadeDuration: (duration: number) => void;
     setCrossfadeStyle: (style: CrossfadeStyle) => void;
     setPauseOnNextSongEnd: (value: boolean) => void;
-    setQueue: (data: Song[], index?: number, position?: number) => void;
+    // Finsuma: paused loads a session from another device without starting it.
+    setQueue: (data: Song[], index?: number, position?: number, paused?: boolean) => void;
     setRepeat: (repeat: PlayerRepeat) => void;
     setShuffle: (shuffle: PlayerShuffle) => void;
     setSpeed: (speed: number) => void;
@@ -1704,7 +1705,7 @@ export const usePlayerStoreBase = createWithEqualityFn<PlayerState>()(
                         regroupUpNext(state, get().getCurrentSong()?._uniqueId, uniqueIds);
                     });
                 },
-                setQueue: (items, index, position) => {
+                setQueue: (items, index, position, paused) => {
                     const newItems = items.map(toQueueSong);
                     const newUniqueIds = newItems.map((item) => item._uniqueId);
 
@@ -1714,7 +1715,7 @@ export const usePlayerStoreBase = createWithEqualityFn<PlayerState>()(
                         });
 
                         state.player.index = index ?? 0;
-                        state.player.status = PlayerStatus.PLAYING;
+                        state.player.status = paused ? PlayerStatus.PAUSED : PlayerStatus.PLAYING;
                         state.player.playerNum = 1;
                         state.queue.default = newUniqueIds;
                         syncUpNext(state);

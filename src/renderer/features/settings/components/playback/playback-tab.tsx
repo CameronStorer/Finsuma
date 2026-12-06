@@ -2,6 +2,8 @@ import isElectron from 'is-electron';
 import { lazy, memo, Suspense, useMemo } from 'react';
 import { shallow } from 'zustand/shallow';
 
+// Finsuma: live device sync toggle
+import { LiveSyncSettings } from '/@/renderer/features/hub/components/live-sync-settings';
 import { AudioSettings } from '/@/renderer/features/settings/components/playback/audio-settings';
 import { AutoDJSettings } from '/@/renderer/features/settings/components/playback/auto-dj-settings';
 import { EqSettings } from '/@/renderer/features/settings/components/playback/eq-settings';
@@ -45,6 +47,8 @@ export const PlaybackTab = memo(() => {
             <PlayerFilterSettings />
             <Divider />
             <AutoDJSettings />
+            <Divider />
+            <LiveSyncSettings />
         </Stack>
     );
 });

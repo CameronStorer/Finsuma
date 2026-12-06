@@ -291,8 +291,13 @@ public class MediaManager {
         startQueue(mediaBrowserListenableFuture, media, startIndex, 0L);
     }
 
-    @OptIn(markerClass = UnstableApi.class)
     public static void startQueue(ListenableFuture<MediaBrowser> mediaBrowserListenableFuture, List<Child> media, int startIndex, long startPositionMs) {
+        startQueue(mediaBrowserListenableFuture, media, startIndex, startPositionMs, true);
+    }
+
+    // Finsuma: play=false loads the queue ready to go (live sync picks up another device's session).
+    @OptIn(markerClass = UnstableApi.class)
+    public static void startQueue(ListenableFuture<MediaBrowser> mediaBrowserListenableFuture, List<Child> media, int startIndex, long startPositionMs, boolean play) {
         if (LanRemoteSession.routeSongs(media, "replace", startIndex, startPositionMs)) return;
         if (mediaBrowserListenableFuture != null) {
 
@@ -321,7 +326,7 @@ public class MediaManager {
                                         if (itemCount > 0 && startIndex >= 0 && startIndex < itemCount) {
                                             if (LanRemoteSession.isActive()) { browser.removeListener(this); return; }
                                             browser.seekTo(startIndex, startPositionMs);
-                                            browser.play();
+                                            if (play) browser.play();
                                             browser.removeListener(this);
                                         } else {
                                             Log.d(TAG, "Cannot start playback: itemCount=" + itemCount + ", startIndex=" + startIndex);

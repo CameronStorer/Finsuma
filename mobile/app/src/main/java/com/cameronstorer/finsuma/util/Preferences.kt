@@ -1062,6 +1062,11 @@ object Preferences {
     fun isAutoDjOnlySimilar(): Boolean =
         App.getInstance().preferences.getBoolean("auto_dj_only_similar", false)
 
+    // Finsuma: live device sync, playback follows you between devices (on by default).
+    @JvmStatic
+    fun isLiveSyncEnabled(): Boolean =
+        App.getInstance().preferences.getBoolean("finsuma_live_sync", true)
+
     @JvmStatic
     fun isAutoDjSmoothTransitions(): Boolean =
         App.getInstance().preferences.getBoolean("auto_dj_smooth_transitions", true)
