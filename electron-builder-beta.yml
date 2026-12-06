@@ -69,6 +69,6 @@ npmRebuild: false
 publish:
     provider: github
     owner: CameronStorer
-    repo: finsuma
+    repo: satsuma-player
     channel: beta
     releaseType: draft

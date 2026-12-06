@@ -1,8 +1,12 @@
-# Finsuma server
+# Satsuma server
 
-Runs next to your music server. Finsuma's YouTube and SoundCloud tabs send it the page you are
+> Satsuma Player was called Finsuma up to 1.2. The server keeps its old names (the `/finsuma`
+> path, `finsuma-*` containers, `.finsuma-*` data files, `FINSUMA_*` settings), so existing setups
+> keep working without changes.
+
+Runs next to your music server. Satsuma Player's YouTube and SoundCloud tabs send it the page you are
 on, and it saves the song (or the whole playlist) as a tagged MP3 with square cover art into
-your music folder. Finsuma then asks Navidrome to rescan.
+your music folder. Satsuma Player then asks Navidrome to rescan.
 
 ## Setup
 
@@ -13,15 +17,15 @@ docker compose up -d                       # download service only
 docker compose --profile navidrome up -d   # also run Navidrome
 ```
 
-Finsuma apps sign in with your Navidrome login (the server checks it with Navidrome at
+Satsuma Player apps sign in with your Navidrome login (the server checks it with Navidrome at
 `NAVIDROME_URL`), so normally there is nothing to enter. `YT_TOKEN` still works as an
 alternative, e.g. for scripts.
-Finsuma looks for the service on port 3200 of the machine your Navidrome server is on, then
+Satsuma Player looks for the service on port 3200 of the machine your Navidrome server is on, then
 on the address saved in the YouTube page settings.
 
 ## One URL for everything (no IP or port in the apps)
 
-Finsuma apps first try `<your Navidrome URL>/finsuma`, so if that path reaches this service,
+Satsuma Player apps first try `<your Navidrome URL>/finsuma`, so if that path reaches this service,
 nobody has to type an address. Two ways to set it up:
 
 - **Cloudflare Tunnel:** in the tunnel's Public Hostnames, add a rule for your Navidrome hostname

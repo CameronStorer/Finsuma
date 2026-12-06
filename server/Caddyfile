@@ -1,7 +1,7 @@
-# One address for both Navidrome and the Finsuma server:
+# One address for both Navidrome and the Satsuma server:
 #   /finsuma/...  -> download + playlist-prefs service
 #   everything else -> Navidrome
-# Finsuma apps try <your Navidrome URL>/finsuma automatically.
+# Satsuma Player apps try <your Navidrome URL>/finsuma automatically.
 :80 {
 	handle /finsuma/* {
 		reverse_proxy yt-download:3200

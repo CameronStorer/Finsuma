@@ -1,4 +1,4 @@
-# Finsuma server side: the YouTube/SoundCloud download service, plus (optionally) Navidrome.
+# Satsuma server side: the YouTube/SoundCloud download service, plus (optionally) Navidrome.
 #
 #   cp .env.example .env                       # then edit it
 #   docker compose up -d                       # download service only
@@ -16,7 +16,7 @@ services:
     environment:
       YT_TOKEN: ${YT_TOKEN:?set YT_TOKEN in .env}
       YT_AUTO_UPDATE: ${YT_AUTO_UPDATE:-1}
-      # Lets Finsuma apps sign in with their Navidrome login instead of the token.
+      # Lets Satsuma Player apps sign in with their Navidrome login instead of the token.
       NAVIDROME_URL: ${NAVIDROME_URL:-http://navidrome:4533}
     ports:
       - "${YT_PORT:-3200}:3200"
@@ -37,7 +37,7 @@ services:
       - ./navidrome-data:/data
       - ${MUSIC_DIR:?set MUSIC_DIR in .env}:/music:ro
 
-  # Optional: one address for Navidrome and the Finsuma server (/finsuma/...).
+  # Optional: one address for Navidrome and the Satsuma server (/finsuma/...).
   # Point your domain or tunnel at this port instead of at Navidrome directly.
   proxy:
     profiles: [proxy]

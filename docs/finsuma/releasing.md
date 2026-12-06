@@ -1,4 +1,4 @@
-# Releasing Finsuma
+# Releasing Satsuma Player
 
 What to build, where each file goes, and what each store asks for. Signing keys live outside the
 repo in `C:\Users\camer\finsuma-signing` (back this folder up; losing a key means installed copies
@@ -6,10 +6,16 @@ can never be updated).
 
 | Store | File | Key |
 | --- | --- | --- |
-| GitHub Releases | `Finsuma-android.apk` (no Google services), `Finsuma-android-google-cast.apk`, Windows `.exe`/`.zip`, Linux `.AppImage`/`.deb`/`.tar.xz` | `finsuma-release.jks` |
-| IzzyOnDroid | the GitHub `Finsuma-android.apk` (Izzy pulls it from GitHub Releases) | `finsuma-release.jks` |
+| GitHub Releases | `Satsuma-Player-android.apk` (no Google services), `Satsuma-Player-android-google-cast.apk`, Windows `.exe`/`.zip`, Linux `.AppImage`/`.deb`/`.tar.xz` | `finsuma-release.jks` |
+| IzzyOnDroid | the GitHub `Satsuma-Player-android.apk` (Izzy pulls it from GitHub Releases) | `finsuma-release.jks` |
 | F-Droid | built by F-Droid from source (they sign it themselves) | F-Droid's key |
-| Google Play | `Finsuma-play.aab` (no YouTube/SoundCloud downloader) | `finsuma-play-upload.jks` (upload key) |
+| Google Play | `Satsuma-Player-play.aab` (no YouTube/SoundCloud downloader) | `finsuma-play-upload.jks` (upload key) |
+
+## Tags
+
+The repo still holds Feishin's old `vX.Y.Z` tags, so releases from 1.3.0 on are tagged
+`satsuma-vX.Y.Z`. The "Satsuma Player release" workflow (Actions tab, Run workflow, enter the
+version) builds everything and creates the tag and release. The apps read both tag styles.
 
 ## Building
 
@@ -17,8 +23,8 @@ Android (in `mobile/`, with `keystore.properties` / `keystore-play.properties` c
 signing folder):
 
 ```sh
-./gradlew assembleDegoogledRelease assembleTempusRelease   # GitHub / IzzyOnDroid APKs
-./gradlew bundleTempusRelease -PfinsumaPlay                # Google Play bundle (.aab)
+./gradlew assembleDegoogledRelease assembleFinsumaRelease   # GitHub / IzzyOnDroid APKs
+./gradlew bundleFinsumaRelease -PfinsumaPlay                # Google Play bundle (.aab)
 ```
 
 Desktop (repo root): `pnpm run build`, then `electron-builder --win nsis zip --x64 --publish never`
@@ -29,14 +35,14 @@ first so no home address is baked in.
 
 - **Account:** one-time $25 developer registration. New personal accounts must run a closed test
   with at least 12 testers for 14 days before going public.
-- **App signing:** choose "Play App Signing" and upload `Finsuma-play.aab`; Google keeps the
+- **App signing:** choose "Play App Signing" and upload `Satsuma-Player-play.aab`; Google keeps the
   app-signing key, you keep the upload key.
-- **App name:** Finsuma. **Short description:** see `mobile/fastlane/metadata/android/en-US/short_description.txt`.
-  **Full description:** the same folder; remove the "Optional: Finsuma server" paragraph's
+- **App name:** Satsuma Player. **Short description:** see `mobile/fastlane/metadata/android/en-US/short_description.txt`.
+  **Full description:** the same folder; remove the "Optional: Satsuma server" paragraph's
   YouTube/SoundCloud sentence for Play.
 - **Category:** Music & Audio. **Tags:** music player, streaming.
-- **Contact email:** required (public). **Website:** https://github.com/CameronStorer/finsuma
-- **Privacy policy URL:** https://github.com/CameronStorer/finsuma/blob/main/PRIVACY.md
+- **Contact email:** required (public). **Website:** https://github.com/CameronStorer/satsuma-player
+- **Privacy policy URL:** https://github.com/CameronStorer/satsuma-player/blob/main/PRIVACY.md
 - **Ads:** No. **In-app purchases:** No (unless you charge for the app).
 - **Content rating questionnaire:** Music app; no violence, sexual content, gambling, or user
   interaction features. Note: lyrics/songs come from the user's own server.
@@ -61,14 +67,14 @@ Categories:
   - Multimedia
 License: GPL-3.0-only
 AuthorName: CameronStorer
-SourceCode: https://github.com/CameronStorer/finsuma
-IssueTracker: https://github.com/CameronStorer/finsuma/issues
-AutoName: Finsuma
+SourceCode: https://github.com/CameronStorer/satsuma-player
+IssueTracker: https://github.com/CameronStorer/satsuma-player/issues
+AutoName: Satsuma Player
 RepoType: git
-Repo: https://github.com/CameronStorer/finsuma.git
+Repo: https://github.com/CameronStorer/satsuma-player.git
 AntiFeatures:
   NonFreeNet:
-    en-US: Can save music from YouTube and SoundCloud via the optional Finsuma server.
+    en-US: Can save music from YouTube and SoundCloud via the optional Satsuma server.
 Builds:
   - versionName: 1.0.0
     versionCode: 52
@@ -85,17 +91,17 @@ CurrentVersionCode: 52
 ## IzzyOnDroid
 
 Open an issue at https://gitlab.com/IzzyOnDroid/repo asking to include the app, linking the GitHub
-repo. It picks up `Finsuma-android.apk` from each GitHub release automatically.
+repo. It picks up `Satsuma-Player-android.apk` from each GitHub release automatically.
 
 ## GitHub Releases
 
-Tag `v1.0.0`, title "Finsuma 1.0.0", attach all files from `C:\Users\camer\finsuma-releases`, and
+Tag `v1.0.0`, title "Satsuma Player 1.0.0", attach all files from `C:\Users\camer\finsuma-releases`, and
 paste the changelog. The desktop app's update check reads these releases.
 
 ## Windows
 
 - **winget:** submit a manifest to https://github.com/microsoft/winget-pkgs (PackageIdentifier
-  `CameronStorer.Finsuma`, installer URL = the GitHub release `.exe`).
+  `CameronStorer.Satsuma Player`, installer URL = the GitHub release `.exe`).
 - **Microsoft Store (optional):** free individual developer account; upload the `.exe` installer
   as a "Win32 app" (needs a privacy policy URL, screenshots, description).
 - Unsigned installers show a SmartScreen warning until they build reputation; a code-signing

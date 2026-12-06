@@ -26,7 +26,7 @@ import kotlin.math.max
  */
 object OnlineLyrics {
     private const val TAG = "OnlineLyrics"
-    private const val USER_AGENT = "Finsuma (https://github.com/CameronStorer/finsuma)"
+    private const val USER_AGENT = "SatsumaPlayer (https://github.com/CameronStorer/satsuma-player)"
 
     /** Worst acceptable match (0 = perfect, 1 = unrelated), like Feishin's 0.55 threshold. */
     private const val MAX_SCORE = 0.45

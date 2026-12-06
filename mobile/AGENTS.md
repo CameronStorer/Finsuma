@@ -1,7 +1,7 @@
-# AGENTS.md - Finsuma (Android Subsonic Client)
+# AGENTS.md - Satsuma Player (Android Subsonic Client)
 
 ## Project Overview
-**Finsuma** is an open-source Android music client for Subsonic servers. Two product flavors:
+**Satsuma Player** (code name Finsuma) is an open-source Android music client for Subsonic servers. Two product flavors:
 - **finsuma** (`com.finsuma.android`) - GitHub release with Android Auto & Chromecast
 - **degoogled** (`com.finsuma.android.degoogled`) - IzzyOnDroid/F-Droid release, no Google services
 

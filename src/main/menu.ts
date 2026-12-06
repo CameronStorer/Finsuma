@@ -180,7 +180,7 @@ export default class MenuBuilder {
             submenu: [
                 {
                     click: this.showMainWindow,
-                    label: 'Show Finsuma',
+                    label: 'Show Satsuma Player',
                 },
             ],
         };
@@ -309,27 +309,31 @@ export default class MenuBuilder {
             submenu: [
                 {
                     click() {
-                        shell.openExternal('https://github.com/CameronStorer/finsuma');
+                        shell.openExternal('https://github.com/CameronStorer/satsuma-player');
                     },
                     label: 'Learn More',
                 },
                 {
                     click() {
                         shell.openExternal(
-                            'https://github.com/CameronStorer/finsuma?tab=readme-ov-file#getting-started',
+                            'https://github.com/CameronStorer/satsuma-player?tab=readme-ov-file#getting-started',
                         );
                     },
                     label: 'Documentation',
                 },
                 {
                     click() {
-                        shell.openExternal('https://github.com/CameronStorer/finsuma/discussions');
+                        shell.openExternal(
+                            'https://github.com/CameronStorer/satsuma-player/discussions',
+                        );
                     },
                     label: 'Community Discussions',
                 },
                 {
                     click() {
-                        shell.openExternal('https://github.com/CameronStorer/finsuma/issues');
+                        shell.openExternal(
+                            'https://github.com/CameronStorer/satsuma-player/issues',
+                        );
                     },
                     label: 'Search Issues',
                 },
@@ -426,14 +430,14 @@ export default class MenuBuilder {
                 submenu: [
                     {
                         click() {
-                            shell.openExternal('https://github.com/CameronStorer/finsuma');
+                            shell.openExternal('https://github.com/CameronStorer/satsuma-player');
                         },
                         label: 'Learn More',
                     },
                     {
                         click() {
                             shell.openExternal(
-                                'https://github.com/CameronStorer/finsuma?tab=readme-ov-file#getting-started',
+                                'https://github.com/CameronStorer/satsuma-player?tab=readme-ov-file#getting-started',
                             );
                         },
                         label: 'Documentation',
@@ -441,14 +445,16 @@ export default class MenuBuilder {
                     {
                         click() {
                             shell.openExternal(
-                                'https://github.com/CameronStorer/finsuma/discussions',
+                                'https://github.com/CameronStorer/satsuma-player/discussions',
                             );
                         },
                         label: 'Community Discussions',
                     },
                     {
                         click() {
-                            shell.openExternal('https://github.com/CameronStorer/finsuma/issues');
+                            shell.openExternal(
+                                'https://github.com/CameronStorer/satsuma-player/issues',
+                            );
                         },
                         label: 'Search Issues',
                     },

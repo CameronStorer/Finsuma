@@ -1,6 +1,6 @@
 appId: com.finsuma.app
-productName: Finsuma
-artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+productName: Satsuma Player
+artifactName: Satsuma-Player-${version}-${os}-${arch}.${ext}
 electronVersion: 43.7.0
 directories:
     buildResources: assets
@@ -49,8 +49,8 @@ mac:
     gatekeeperAssess: false
     notarize: false
     extendInfo:
-        NSAudioCaptureUsageDescription: 'System audio access is required for mpv visualizer capture in Finsuma'
-        NSLocalNetworkUsageDescription: 'Local network is necessary for accessing servers hosted on the same system as Finsuma'
+        NSAudioCaptureUsageDescription: 'System audio access is required for mpv visualizer capture in Satsuma Player'
+        NSLocalNetworkUsageDescription: 'Local network is necessary for accessing servers hosted on the same system as Satsuma Player'
 
 dmg:
     contents: [{ x: 130, y: 220 }, { x: 410, y: 220, type: link, path: /Applications }]
@@ -62,7 +62,7 @@ linux:
         - tar.xz
     category: AudioVideo;Audio;Player
     icon: assets/icons/icon.png
-    artifactName: ${productName}-${os}-${arch}.${ext}
+    artifactName: Satsuma-Player-${os}-${arch}.${ext}
 
 toolsets:
     appimage: '1.0.3'
@@ -72,6 +72,6 @@ afterAllArtifactBuild: scripts/after-all-artifact-build.mjs
 publish:
     provider: github
     owner: CameronStorer
-    repo: finsuma
+    repo: satsuma-player
     channel: latest
     releaseType: draft

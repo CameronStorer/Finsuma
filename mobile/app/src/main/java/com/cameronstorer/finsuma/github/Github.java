@@ -4,7 +4,7 @@ import com.cameronstorer.finsuma.github.api.release.ReleaseClient;
 
 public class Github {
     private static final String OWNER = "CameronStorer";
-    private static final String REPO = "finsuma";
+    private static final String REPO = "satsuma-player";
     private ReleaseClient releaseClient;
 
     public ReleaseClient getReleaseClient() {

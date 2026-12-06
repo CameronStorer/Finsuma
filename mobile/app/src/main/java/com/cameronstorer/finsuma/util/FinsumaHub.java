@@ -38,7 +38,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 /**
- * Finsuma: the hub on the Finsuma server (server/yt-download/hub.py), shared with the desktop app.
+ * Finsuma: the hub on the Satsuma server (server/yt-download/hub.py), shared with the desktop app.
  * Reports what this phone is playing, logs plays, keeps playback live across devices (or, with live
  * sync off, offers to continue another device's session), shares the Auto DJ settings, and feeds the "On repeat" home row. Everything is best effort:
  * with an older or unreachable Finsuma server the app just behaves as before.
@@ -94,7 +94,7 @@ public final class FinsumaHub {
                 base = FinsumaService.reachableBase(context);
                 baseFoundAt = now;
             }
-            if (base == null) throw new IllegalStateException("Finsuma server not reachable");
+            if (base == null) throw new IllegalStateException("Satsuma server not reachable");
             Request.Builder builder = FinsumaService.authed(context, base + path);
             if (body != null) builder.method(method, RequestBody.create(body.toString(), JSON));
             try (Response response = FinsumaService.HTTP.newCall(builder.build()).execute()) {

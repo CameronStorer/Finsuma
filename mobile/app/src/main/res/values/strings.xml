@@ -54,7 +54,7 @@
     <string name="album_page_release_dates_label">Released on %1$s, originally %2$s</string>
     <string name="album_page_shuffle_button">Shuffle</string>
     <string name="album_page_tracks_count_and_duration">%1$d songs  •  %2$d minutes</string>
-    <string name="app_name">Finsuma</string>
+    <string name="app_name">Satsuma Player</string>
     <string name="artist_adapter_radio_station_starting">Searching…</string>
     <string name="artist_bottom_sheet_instant_mix">Instant mix</string>
     <string name="artist_bottom_sheet_shuffle">Shuffle</string>
@@ -479,20 +479,20 @@
     <string name="server_unreachable_dialog_positive_button">Continue anyway</string>
     <string name="server_unreachable_dialog_summary">The requested server is unavailable. If you choose to continue this dialog will not appear for the next hour.</string>
     <string name="server_unreachable_dialog_title">Server unreachable</string>
-    <string name="settings_about_summary">Finsuma is an open source and lightweight music client for Subsonic, designed and built natively for Android.</string>
+    <string name="settings_about_summary">Satsuma Player is an open source and lightweight music client for Subsonic, designed and built natively for Android.</string>
     <string name="settings_about_title">About</string>
     <string name="settings_always_on_display">Always on display</string>
     <string name="settings_allow_playlist_duplicates">Allow adding duplicates to playlist</string>
     <string name="settings_allow_playlist_duplicates_summary">If enabled, duplicates won\'t be checked while adding to a playlist.</string>
     <string name="settings_audio_transcode_download_format">Transcode format</string>
-    <string name="settings_audio_transcode_download_priority_summary">If enabled, Finsuma will not force download the track with the transcode settings below.</string>
+    <string name="settings_audio_transcode_download_priority_summary">If enabled, Satsuma Player will not force download the track with the transcode settings below.</string>
     <string name="settings_audio_transcode_download_priority_title">Prioritize server settings used for streaming in downloads</string>
-    <string name="settings_audio_transcode_download_summary">If enabled, Finsuma will download transcoded tracks.</string>
+    <string name="settings_audio_transcode_download_summary">If enabled, Satsuma Player will download transcoded tracks.</string>
     <string name="settings_audio_transcode_download_title">Download transcoded tracks</string>
     <string name="settings_audio_transcode_format_download">Transcode format for downloads</string>
     <string name="settings_audio_transcode_format_mobile">Transcode format in mobile</string>
     <string name="settings_audio_transcode_format_wifi">Transcode format in Wi-Fi</string>
-    <string name="settings_audio_transcode_priority_summary">If enabled, Finsuma will not force stream the track with the transcode settings below.</string>
+    <string name="settings_audio_transcode_priority_summary">If enabled, Satsuma Player will not force stream the track with the transcode settings below.</string>
     <string name="settings_audio_transcode_priority_title">Prioritize server transcode settings</string>
     <string name="settings_audio_transcode_priority_toast">Priority on transcoding of track given to server</string>
     <string name="settings_choose_download_folder">Choose a folder for downloaded music files</string>
@@ -520,10 +520,10 @@
     <string name="settings_precache_wifi_only_summary">Pause pre-caching while on a metered connection</string>
     <string name="settings_system_equalizer_summary">Adjust audio settings</string>
     <string name="settings_system_equalizer_title">System equalizer</string>
-    <string name="settings_github_link">https://github.com/cameronstorer/finsuma</string>
+    <string name="settings_github_link">https://github.com/CameronStorer/satsuma-player</string>
     <string name="settings_github_summary">Follow the development</string>
     <string name="settings_github_title">Github</string>
-    <string name="settings_support_discussion_link" translatable="false">https://github.com/cameronstorer/finsuma/discussions</string>
+    <string name="settings_support_discussion_link" translatable="false">https://github.com/CameronStorer/satsuma-player/discussions</string>
     <string name="settings_github_update">Updates</string>
     <string name="settings_github_update_title">Check github for release updates</string>
     <string name="settings_github_update_summary">If using the github version, by default app will check for new apk release. Toggle to disable automatic github checks</string>
@@ -623,7 +623,7 @@
     <string name="settings_network_playback_title">Network playback</string>
     <string name="settings_upnp_title">UPnP / DLNA renderers</string>
     <string name="settings_upnp_summary">Find and play to UPnP and DLNA renderers on your network. Searches only while the cast picker is open.</string>
-    <string name="settings_lan_remote_summary">Control Finsuma on another device, or let one control this device. Listens only while the receiver is on, and searches only when you look for devices.</string>
+    <string name="settings_lan_remote_summary">Control Satsuma Player on another device, or let one control this device. Listens only while the receiver is on, and searches only when you look for devices.</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_dark_theme_style">Dark theme style</string>
     <string name="settings_tile_size">Tiles size</string>
@@ -668,7 +668,7 @@
     <string name="toolbar_navigation_drawer_closed">Navigation drawer closed</string>
     <string name="favorite_icon_description">Favorite</string>
 
-    <string name="asset_link_clipboard_label">Finsuma asset link</string>
+    <string name="asset_link_clipboard_label">Satsuma Player asset link</string>
     <string name="asset_link_label_song">Song UID</string>
     <string name="asset_link_label_album">Album UID</string>
     <string name="asset_link_label_artist">Artist UID</string>
@@ -756,9 +756,9 @@
     <string name="undraw_page">unDraw</string>
     <string name="undraw_thanks">A special thanks goes to unDraw without whose illustrations we could not have made this application more beautiful.</string>
     <string name="undraw_url" translatable="false">https://undraw.co/</string>
-    <string name="widget_label">Finsuma Widget</string>
+    <string name="widget_label">Satsuma Player Widget</string>
     <string name="widget_not_playing">Not playing</string>
-    <string name="widget_placeholder_subtitle">Open Finsuma</string>
+    <string name="widget_placeholder_subtitle">Open Satsuma Player</string>
     <string name="widget_time_elapsed_placeholder">0:00</string>
     <string name="widget_time_duration_placeholder">0:00</string>
     <string name="widget_content_desc_album_art">Album artwork</string>
@@ -835,7 +835,7 @@
         <item>@string/sleep_timer_end_of_track_label</item>
         <item>Custom\u2026</item>
     </string-array>
-    <string name="customactivityoncrash_error_activity_error_occurred_explanation">Finsuma crashed.</string>
+    <string name="customactivityoncrash_error_activity_error_occurred_explanation">Satsuma Player crashed.</string>
     <string name="playlist_error_not_found_title">Playlist not found</string>
     <string name="playlist_error_not_found_message">This playlist could not be found on the server. It will be removed from your local cache.</string>
     <string name="playlist_error_not_found_toast">Playlist removed from cache</string>
@@ -844,7 +844,7 @@
     <!-- Crash Activity -->
 
     <string name="ca_info_label">Info</string>
-    <string name="ca_info_title">Finsuma Crashed</string>
+    <string name="ca_info_title">Satsuma Player Crashed</string>
     <string name="ca_info_device_info" translatable="false">Device Information</string>
     <string name="ca_info_description">
         Please open an issue on GitHub and include a copy of the crash report to address it.
@@ -881,7 +881,7 @@
     <string name="la_appbar_themes_title">Theme editor</string>
     <string name="la_appbar_server_title">Server editor</string>
 
-    <string name="la_greeting_description">Welcome to Finsuma, an open-source music client for Subsonic, designed and built natively for Android.</string>
+    <string name="la_greeting_description">Welcome to Satsuma Player, an open-source music client for Subsonic, designed and built natively for Android.</string>
 
     <string name="la_server_title">Server Setup</string>
     <string name="la_server_field_server_empty_error">Mandatory field</string>

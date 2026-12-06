@@ -1,3 +1,5 @@
+// Finsuma: must stay the first import (see legacy-user-data.ts).
+import './legacy-user-data';
 import type { UpdateCheckResult } from 'electron-updater';
 
 import { is } from '@electron-toolkit/utils';
@@ -48,7 +50,7 @@ import { PlayerRepeat, PlayerStatus, PlayerType, TitleTheme } from '/@/shared/ty
 const GITHUB_UPDATER_CONFIG = {
     owner: 'CameronStorer',
     provider: 'github' as const,
-    repo: 'finsuma',
+    repo: 'satsuma-player',
 };
 
 const ALPHA_UPDATER_CONFIG = { ...GITHUB_UPDATER_CONFIG, channel: 'alpha' };
@@ -590,7 +592,7 @@ const createTray = () => {
         });
     }
 
-    tray.setToolTip('Finsuma');
+    tray.setToolTip('Satsuma Player');
     tray.setContextMenu(contextMenu);
 };
 
@@ -874,7 +876,7 @@ async function createWindow(first = true): Promise<void> {
     // (after it starts loading) made the first request say "Electron", which bot
     // protection (SoundCloud) flags.
     const cleanUserAgent = (ua: string) =>
-        ua.replace(/\s(Electron|finsuma|Finsuma|feishin)\/\S+/g, '');
+        ua.replace(/\s(Electron|finsuma|Finsuma|satsuma-player|Satsuma Player|feishin)\/\S+/g, '');
     for (const partition of ['persist:youtube', 'persist:soundcloud-v2']) {
         const siteSession = session.fromPartition(partition);
         siteSession.setUserAgent(cleanUserAgent(siteSession.getUserAgent()));

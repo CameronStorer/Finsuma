@@ -1,0 +1,18 @@
+Satsuma Player (formerly Finsuma)
+Copyright (C) 2026 CameronStorer and contributors
+
+This program is free software, licensed under the GNU General Public License v3.0
+(see LICENSE). It contains code from these GPL-3.0 projects, used and modified under
+that license:
+
+- Feishin, https://github.com/jeffvli/feishin
+  Copyright (C) jeffvli and Feishin contributors.
+  The desktop app (src/, Electron) began as a fork of Feishin.
+
+- Tempus, https://github.com/eddyizm/tempus
+  Copyright (C) eddyizm and Tempus contributors, based on Tempo by CappielloAntonio.
+  The Android app (mobile/) began as a fork of Tempus.
+
+Files changed from those projects are marked with a "Finsuma:" comment where the
+change was made. "Finsuma" stays as the internal code name (Java package, storage keys,
+server paths) so existing installs keep their data.
