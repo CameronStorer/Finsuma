@@ -21,9 +21,6 @@ export default defineConfig({
                 '1024x1024': normalizePath(path.resolve(__dirname, './assets/icons/1024x1024.png')),
                 favicon: normalizePath(path.resolve(__dirname, './assets/icons/favicon.ico')),
                 index: normalizePath(path.resolve(__dirname, './src/renderer/index.html')),
-                preview_full_screen_player: normalizePath(
-                    path.resolve(__dirname, './media/preview_full_screen_player.webp'),
-                ),
             },
             output: {
                 assetFileNames: (assetInfo) => {
@@ -35,7 +32,6 @@ export default defineConfig({
                         '512x512.png',
                         '1024x1024.png',
                         'favicon.ico',
-                        'preview_full_screen_player.webp',
                     ];
 
                     if (assetInfo.names.length === 1 && stableNames.includes(assetInfo.names[0])) {
@@ -116,18 +112,10 @@ export default defineConfig({
                         type: 'image/png',
                     },
                 ],
-                name: 'Feishin',
+                // Finsuma: Satsuma Player branding, Feishin's preview screenshot dropped.
+                name: 'Satsuma Player',
                 orientation: 'portrait',
-                screenshots: [
-                    {
-                        form_factor: 'wide',
-                        label: 'Full screen player showing music player and lyrics',
-                        sizes: '720x450',
-                        src: 'preview_full_screen_player.webp',
-                        type: 'image/webp',
-                    },
-                ],
-                short_name: 'Feishin',
+                short_name: 'Satsuma Player',
                 start_url: '/',
                 theme_color: '#1E003D',
             },

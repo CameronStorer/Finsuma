@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest something for Satsuma Player.
+labels: ['enhancement']
+body:
+    - type: dropdown
+      id: app
+      attributes:
+          label: Which app?
+          multiple: true
+          options:
+              - Desktop
+              - Android
+              - Satsuma server
+    - type: textarea
+      id: idea
+      attributes:
+          label: What would you like, and why?
+      validations:
+          required: true

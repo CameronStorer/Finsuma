@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="media/satsuma-banner.png" alt="Satsuma Player: playlist-first music for Navidrome, on desktop and Android" />
+  <img src="docs/images/satsuma-banner.png" alt="Satsuma Player: playlist-first music for Navidrome, on desktop and Android" />
 </p>
 
 <p align="center">
