@@ -2,7 +2,7 @@
 
 Custom themes let you add your own light and dark themes to the **desktop** app without rebuilding Feishin. Drop JSON theme files into the Themes folder; Feishin watches that folder and reloads themes when files change.
 
-Custom themes are **Electron / desktop only**. They are not available in the web or Docker builds.
+Custom themes are **Electron / desktop only**. They are not available in the web build.
 
 ---
 

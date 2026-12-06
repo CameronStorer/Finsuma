@@ -111,5 +111,5 @@ paste the changelog. The desktop app's update check reads these releases.
 
 - **GitHub Releases:** AppImage, `.deb`, `.tar.xz` (already built).
 - **Flathub (optional):** submit a manifest to https://github.com/flathub/flathub; needs an
-  AppStream metainfo file (`org.jeffvli.feishin.metainfo.xml` can be adapted) and screenshots.
+  AppStream metainfo file (Feishin's `org.jeffvli.feishin.metainfo.xml` is a starting point) and screenshots.
 - **AUR (optional):** a `finsuma-bin` PKGBUILD pointing at the `.tar.xz` release.

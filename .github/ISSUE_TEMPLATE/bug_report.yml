@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in Satsuma Player is broken.
+labels: ['bug']
+body:
+    - type: dropdown
+      id: app
+      attributes:
+          label: Which app?
+          multiple: true
+          options:
+              - Desktop (Windows)
+              - Desktop (Linux)
+              - Desktop (macOS)
+              - Android
+              - Satsuma server
+      validations:
+          required: true
+    - type: input
+      id: version
+      attributes:
+          label: Satsuma Player version
+          placeholder: ex. 1.3.0
+      validations:
+          required: true
+    - type: input
+      id: server-version
+      attributes:
+          label: Navidrome version
+          placeholder: ex. 0.60.0
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened, and what did you expect?
+          description: Screenshots and logs help. Desktop devtools open with Ctrl+Shift+I.
+      validations:
+          required: true
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Steps to reproduce

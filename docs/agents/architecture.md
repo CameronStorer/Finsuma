@@ -18,7 +18,7 @@ Process and build boundaries. Read when work crosses main / preload / renderer /
 | Target | Command / config | Notes |
 |--------|------------------|--------|
 | Electron | `pnpm dev` / `build:electron` (`electron.vite.config.ts`) | main + preload + renderer |
-| Web | `pnpm build:web` (`web.vite.config.ts`) | `out/web`; Docker uses this |
+| Web | `pnpm build:web` (`web.vite.config.ts`) | `out/web` (not shipped; the Docker image was dropped) |
 | Remote | `pnpm build:remote` (`remote.vite.config.ts`) | `out/remote` |
 | Default package | `pnpm build` | electron + remote |
 

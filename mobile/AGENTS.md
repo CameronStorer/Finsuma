@@ -58,7 +58,7 @@
 - **Language**: Kotlin (primary), some Java
 - **Architecture**: MVVM-ish with Media3/ExoPlayer for playback
 - **Key libs**: Room (DB), Retrofit/OkHttp (network), Media3/ExoPlayer (media), Glide (images), Material3
-- **Flavors**: `tempus` (Media3 Cast) vs `degoogled` (no Cast)
+- **Flavors**: `finsuma` (Media3 Cast, Android Auto) vs `degoogled` (no Cast)
 - **Main package**: `com.cameronstorer.finsuma` (namespace), app IDs differ by flavor
 
 ## Testing
@@ -68,9 +68,9 @@
 - Test configs in `app/build.gradle`: `testOptions.unitTests.returnDefaultValues = true`
 
 ## CI / Release Process
-- **Prerelease** (`.github/workflows/github_prerelease.yml`): Triggered on `v*-dev*` tags, builds debug APKs, signs with release keystore
-- **Release** (`.github/workflows/github_release.yml`): Triggered on `v*` tags (non-dev), builds both release flavors, signs, creates GitHub release with APKs + ProGuard mapping files (gzipped)
-- **Signing**: Uses `r0adkll/sign-android-release` action with keystore from secrets
+- CI lives in the repo root `.github/workflows/` (GitHub ignores `mobile/.github`):
+  `android-debug.yml` builds a debug APK on PRs touching `mobile/`; `release.yml` builds and signs
+  both release flavors and publishes the `satsuma-vX.Y.Z` GitHub release.
 - **Java**: Zulu JDK 21 in CI
 
 ## Key Files
@@ -80,30 +80,29 @@
 - `app/proguard-rules.pro` - ProGuard rules (Retrofit, exceptions, line numbers)
 - `bin/build.sh` - FFmpeg AAR build script (for custom decoder)
 
-## Contributing Notes (from CONTRIBUTING.md)
-- PRs against `development` branch
+## Contributing Notes
+- PRs against `main`
 - Include before/after screenshots for UI changes
 - Tests exist, but CI does not execute them; run the flavor-specific unit-test tasks locally.
-- Update docs (`USAGE.md`) with changes
 - Crash logs are obfuscated in release; deobfuscate with mapping.txt:
   ```bash
-  $ANDROID_HOME/cmdline-tools/latest/bin/retrace app/build/outputs/mapping/tempusRelease/mapping.txt stack_error_transcript.txt
+  $ANDROID_HOME/cmdline-tools/latest/bin/retrace app/build/outputs/mapping/finsumaRelease/mapping.txt stack_error_transcript.txt
   ```
 
 ## Common Tasks
 
 | Task | Command |
 |------|---------|
-| Build debug APK (tempus) | `./gradlew assembleFinsumaDebug` |
+| Build debug APK (finsuma) | `./gradlew assembleFinsumaDebug` |
 | Build release APK (both) | `./gradlew assembleFinsumaRelease assembleDegoogledRelease` |
-| Run unit tests (tempus) | `./gradlew testFinsumaDebugUnitTest` |
+| Run unit tests (finsuma) | `./gradlew testFinsumaDebugUnitTest` |
 | Run lint (all) | `./gradlew lint` |
 | Clean build | `./gradlew clean` |
 | Generate lint baseline | `./gradlew updateLintBaseline` |
 
 ## Gotchas
 - **Two app IDs**: `com.finsuma.android` vs `com.finsuma.android.degoogled` - debug adds `.debug` suffix
-- **Media3 Cast** only in `tempus` flavor (`tempusImplementation libs.media3.cast`)
+- **Media3 Cast** only in `finsuma` flavor (`finsumaImplementation libs.media3.cast`)
 - **FFmpeg decoder** is a local AAR (`libs/lib-decoder-ffmpeg-release.aar`), built separately via `bin/build.sh`
 - **Room schemas** committed to `app/schemas/` - update on schema changes
 - **No tests in CI** - run locally before PR
@@ -113,7 +112,7 @@
 
 To deobfuscate crash logs:
 ```bash
-$ANDROID_HOME/cmdline-tools/tools/bin/retrace app/build/outputs/mapping/tempusRelease/mapping.txt stack_error_transcript.txt
+$ANDROID_HOME/cmdline-tools/tools/bin/retrace app/build/outputs/mapping/finsumaRelease/mapping.txt stack_error_transcript.txt
 ```
 
 ### Development Guidelines
@@ -121,7 +120,7 @@ $ANDROID_HOME/cmdline-tools/tools/bin/retrace app/build/outputs/mapping/tempusRe
 1. **Testing**: Manual testing on physical devices is required - avoid VM testing for network/foreground service features
 2. **Database Integrity**: `isDownloaded()` must stay authoritative (Media3 index + Room DB row); external deletes must purge the Media3 index via `DownloaderManager.remove(...)`.
 3. **Notification UX**: Single notification with correct actions, tap opens app to queue fragment
-4. **Cross-Flavour**: Test on both `tempus` and `degoogled` flavors as they have different capabilities
+4. **Cross-Flavour**: Test on both `finsuma` and `degoogled` flavors as they have different capabilities
 
 Skills provide specialized instructions and workflows for specific tasks.
 Use the skill tool to load a skill when a task matches its description.
