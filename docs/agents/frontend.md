@@ -1,5 +1,7 @@
 # Frontend
 
+Paths here are relative to `desktop/`, where the desktop app lives.
+
 Conventions for UI in the renderer: imports, composition, CSS Modules, theme tokens, i18n, icons, toasts, modals, Zustand state.
 
 ## Imports

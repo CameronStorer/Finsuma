@@ -1,5 +1,7 @@
 # Architecture
 
+Paths here are relative to `desktop/`, where the desktop app lives.
+
 Process and build boundaries. Read when work crosses main / preload / renderer / remote / web, or touches `window.api` / IPC.
 
 ## Layout

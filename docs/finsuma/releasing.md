@@ -27,7 +27,7 @@ signing folder):
 ./gradlew bundleFinsumaRelease -PfinsumaPlay                # Google Play bundle (.aab)
 ```
 
-Desktop (repo root): `pnpm run build`, then `electron-builder --win nsis zip --x64 --publish never`
+Desktop (in `desktop/`): `pnpm run build`, then `electron-builder --win nsis zip --x64 --publish never`
 on Windows and `electron-builder --linux --x64 --publish never` on Linux. Move `.env.local` aside
 first so no home address is baked in.
 

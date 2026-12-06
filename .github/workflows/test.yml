@@ -5,6 +5,9 @@ on: [push, pull_request]
 jobs:
     lint:
         runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: desktop
 
         steps:
             - name: Check out Git repository
@@ -12,6 +15,8 @@ jobs:
 
             - name: Install Node.js and PNPM
               uses: pnpm/action-setup@v4
+              with:
+                  package_json_file: desktop/package.json
 
             - name: Install dependencies
               run: pnpm install
@@ -19,8 +24,14 @@ jobs:
             - name: Lint Files
               run: pnpm run lint
 
+            - name: Build
+              run: pnpm run build
+
     commitlint:
         runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: desktop
 
         steps:
             - name: Check out Git repository
@@ -30,6 +41,8 @@ jobs:
 
             - name: Install Node.js and PNPM
               uses: pnpm/action-setup@v4
+              with:
+                  package_json_file: desktop/package.json
 
             - name: Install dependencies
               run: pnpm install

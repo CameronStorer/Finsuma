@@ -18,7 +18,7 @@ Small items noted while building the main plan. Newest first.
   updated, song count) and a quick filter box to the sidebar playlist list, plus pin/unpin from its
   right-click menu. The sidebar already loads playlists through the shared API wrapper, so pinned
   playlists should already appear first there; this item is about controls in the sidebar itself.
-  (`src/renderer/features/sidebar/components/sidebar-playlist-list.tsx`)
+  (`desktop/src/renderer/features/sidebar/components/sidebar-playlist-list.tsx`)
 - [x] **Favoriting a playlist** works: stored in Satsuma Player playlist prefs, like ratings and pins.
 
 ## Android

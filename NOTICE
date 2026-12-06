@@ -7,7 +7,7 @@ that license:
 
 - Feishin, https://github.com/jeffvli/feishin
   Copyright (C) jeffvli and Feishin contributors.
-  The desktop app (src/, Electron) began as a fork of Feishin.
+  The desktop app (desktop/, Electron) began as a fork of Feishin.
 
 - Tempus, https://github.com/eddyizm/tempus
   Copyright (C) eddyizm and Tempus contributors, based on Tempo by CappielloAntonio.
