@@ -302,7 +302,9 @@ const normalizeSong = (
             songCount: null,
         })),
         id,
-        imageId: id,
+        // Finsuma: Navidrome caches cover art for years, so bust it when the file changes
+        // (e.g. a cover filled in later), or the old album fallback keeps showing.
+        imageId: `${id}&_=${item.updatedAt}`,
         imageUrl: null,
         lastPlayedAt: normalizePlayDate(item),
         libraryId: item.libraryId ?? null,
