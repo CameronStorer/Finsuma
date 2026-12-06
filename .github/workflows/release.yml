@@ -76,13 +76,19 @@ jobs:
             # .deb needs a maintainer address; package.json has none.
             args: --linux --x64 -c.linux.maintainer="CameronStorer <CameronStorer@users.noreply.github.com>"
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
       - run: pnpm install
       - run: pnpm run build
       - run: pnpm exec electron-builder ${{ matrix.args }} --publish never
@@ -90,13 +96,13 @@ jobs:
         with:
           name: desktop-${{ matrix.os }}
           path: |
-            dist/*.exe
-            dist/*.exe.blockmap
-            dist/*.zip
-            dist/*.AppImage
-            dist/*.deb
-            dist/*.tar.xz
-            dist/latest*.yml
+            desktop/dist/*.exe
+            desktop/dist/*.exe.blockmap
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+            desktop/dist/*.tar.xz
+            desktop/dist/latest*.yml
 
   release:
     needs: [android, desktop]

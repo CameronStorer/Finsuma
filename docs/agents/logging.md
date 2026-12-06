@@ -1,5 +1,7 @@
 # Logging
 
+Paths here are relative to `desktop/`, where the desktop app lives.
+
 Use the process logger for diagnosable failures and meaningful state transitions. Skip noise (render churn, routine success paths, prop dumps).
 
 ## Which logger

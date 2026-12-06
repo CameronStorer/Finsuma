@@ -48,7 +48,7 @@ on port 3200 and signs in with your Navidrome login.
 
 | Part | Folder | Command |
 | --- | --- | --- |
-| Desktop (Electron, built on Feishin) | `/` | `pnpm install && pnpm run dev` |
+| Desktop (Electron, built on Feishin) | `desktop/` | `pnpm install && pnpm run dev` |
 | Android (built on [Tempus](https://github.com/eddyizm/tempus)) | `mobile/` | `./gradlew assembleDegoogledDebug` |
 | Server (Python) | `server/` | see [server/README.md](server/README.md) |
 

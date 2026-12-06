@@ -1,5 +1,7 @@
 # Mantine
 
+Paths here are relative to `desktop/`, where the desktop app lives.
+
 Feishin wraps the Mantine components and hooks it uses under `src/shared/components/` and `src/shared/hooks/`. Feature code imports those wrappers (`/@/shared/...`), not `@mantine/*`.
 
 ## Default (most UI work)

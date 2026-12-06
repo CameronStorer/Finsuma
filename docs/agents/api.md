@@ -1,5 +1,7 @@
 # API
 
+Paths here are relative to `desktop/`, where the desktop app lives.
+
 Server library data layer (Jellyfin / Navidrome / Subsonic). Read when adding or changing fetches, mutations, normalize, or query keys.
 
 ## Layers
