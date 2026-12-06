@@ -713,6 +713,8 @@ const PlaybackSettingsSchema = z.object({
     compressor: CompressorSettingsSchema,
     equalizer: EqSettingsSchema,
     filters: z.array(PlayerFilterSchema),
+    // Finsuma: live device sync (playback follows you between devices). Missing means on.
+    liveDeviceSync: z.boolean().optional(),
     mediaSession: z.boolean(),
     mpvAudioDeviceId: z.string().nullable().optional(),
     mpvExtraParameters: z.array(z.string()),
@@ -2123,6 +2125,7 @@ const initialState: SettingsState = {
             preamp: 0,
         },
         filters: [],
+        liveDeviceSync: true, // Finsuma
         mediaSession: false,
         mpvAudioDeviceId: undefined,
         mpvExtraParameters: [],

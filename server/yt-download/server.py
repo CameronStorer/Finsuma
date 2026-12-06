@@ -527,10 +527,10 @@ class Handler(BaseHTTPRequestHandler):
         params = parse_qs(query)
         try:
             if method == "GET" and path == "/devices":
-                return self._reply(200, {"devices": hub.devices(user)})
+                return self._reply(200, {"devices": hub.devices(user), "now": time.time()})
             if method == "GET" and path == "/resume":
                 device = (params.get("device") or [""])[0]
-                return self._reply(200, {"resume": hub.resume(user, device)})
+                return self._reply(200, {"resume": hub.resume(user, device), "now": time.time()})
             if path == "/settings" and method == "GET":
                 return self._reply(200, hub.settings(user))
             if path == "/settings" and method == "PUT":

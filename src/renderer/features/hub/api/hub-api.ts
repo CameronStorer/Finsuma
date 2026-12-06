@@ -20,10 +20,13 @@ export type HubDevice = {
     name: string;
     online: boolean;
     platform: string;
+    played?: null | number;
     playing: boolean;
     position: number;
     queue: string[];
     song: HubSong | null;
+    // When it last went from paused to playing (server time): with live sync, the newest wins.
+    started?: null | number;
     updated: number;
 };
 
@@ -109,6 +112,7 @@ export const hubApi = {
             }),
             method: 'POST',
         }),
+    devices: () => request<{ devices: HubDevice[]; now: number }>('/devices'),
     home: () => request<HubHome>('/home'),
     // Today's mixes; the server rebuilds them daily, so nothing piles up.
     mixes: () =>
@@ -131,9 +135,9 @@ export const hubApi = {
         }),
     recap: (month: string) => request<HubRecap>(`/recap?month=${encodeURIComponent(month)}`),
     resume: () =>
-        request<{ resume: HubDevice | null }>(
+        request<{ now: number; resume: HubDevice | null }>(
             `/resume?device=${encodeURIComponent(getDeviceId())}`,
-        ).then((r) => r.resume),
+        ),
     settings: () =>
         request<{ settings: Record<string, unknown>; updated: null | number }>('/settings'),
 };

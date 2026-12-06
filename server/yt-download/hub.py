@@ -7,8 +7,11 @@ Navidrome knows the library; the hub knows the listener. Per user (the Navidrome
 
 Endpoints (wired up in server.py, all need the usual sign-in):
   PUT  /devices/<id>            {"name", "platform", "playing", "position", "index", "song", "queue"}
-  GET  /devices                 -> {"devices": [...]} newest first, "online" if seen in the last minute
-  GET  /resume?device=<id>      -> {"resume": device | null}: another device's session worth continuing
+  GET  /devices                 -> {"devices": [...], "now": ts} newest first, "online" if seen in the
+                                   last minute, "started" when it last went from paused to playing
+                                   (live sync: the device that started last keeps playing)
+  GET  /resume?device=<id>      -> {"resume": device | null, "now": ts}: another device's session
+                                   worth continuing
   GET  /settings                -> {"settings": {...}, "updated": ts}
   PUT  /settings                {...} shallow-merged; a null value removes the key
   POST /plays                   {"deviceId", "song", "playedAt"?} or {"plays": [...]}
@@ -83,7 +86,7 @@ class Hub:
             CREATE TABLE IF NOT EXISTS devices (
                 user TEXT, id TEXT, name TEXT, platform TEXT, playing INTEGER,
                 position REAL, idx INTEGER, song TEXT, queue TEXT, updated REAL,
-                played REAL, PRIMARY KEY (user, id));
+                played REAL, started REAL, PRIMARY KEY (user, id));
             CREATE TABLE IF NOT EXISTS settings (user TEXT PRIMARY KEY, data TEXT, updated REAL);
             CREATE TABLE IF NOT EXISTS plays (
                 user TEXT, song_id TEXT, song TEXT, artist TEXT, album_id TEXT,
@@ -92,6 +95,9 @@ class Hub:
             CREATE UNIQUE INDEX IF NOT EXISTS plays_dedupe ON plays (user, song_id, played_at);
             """
         )
+        columns = {r["name"] for r in self.db.execute("PRAGMA table_info(devices)")}
+        if "started" not in columns:  # hubs made before live sync
+            self.db.execute("ALTER TABLE devices ADD COLUMN started REAL")
 
     # ------------------------------------------------------------ devices
 
@@ -106,20 +112,26 @@ class Hub:
         now = time.time()
         playing = bool(data.get("playing") and song)
         with self.lock, self.db:
-            old = self.db.execute("SELECT played FROM devices WHERE user=? AND id=?",
+            old = self.db.execute("SELECT playing, played, started FROM devices WHERE user=? AND id=?",
                                   (user, device_id)).fetchone()
             # "played" is the last time this device was actually playing: an app that opens
             # with a paused, restored queue must not look newer than the phone you just used.
             played = now if playing else (old["played"] if old else None)
+            # "started" is when it last began playing: with live sync, the newest one wins.
+            was_playing = bool(old and old["playing"])
+            started = now if playing and not was_playing else (old["started"] if old else None)
             row = (
                 user, device_id, str(data.get("name") or "Device")[:80],
                 str(data.get("platform") or "")[:20], 1 if playing else 0,
                 position, index, json.dumps(song) if song else None, json.dumps(queue), now, played,
+                started,
             )
-            self.db.execute("INSERT OR REPLACE INTO devices VALUES (?,?,?,?,?,?,?,?,?,?,?)", row)
+            self.db.execute(
+                "INSERT OR REPLACE INTO devices (user, id, name, platform, playing, position, idx, "
+                "song, queue, updated, played, started) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", row)
         return self._device(dict(zip(
             ("user", "id", "name", "platform", "playing", "position", "idx", "song", "queue",
-             "updated", "played"), row)))
+             "updated", "played", "started"), row)))
 
     @staticmethod
     def _device(row):
@@ -135,6 +147,7 @@ class Hub:
             "queue": json.loads(row["queue"] or "[]"),
             "updated": row["updated"],
             "played": row["played"],
+            "started": row["started"],
             "online": now - row["updated"] < ONLINE_SECONDS,
         }
 
